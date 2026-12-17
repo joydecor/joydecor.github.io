@@ -184,6 +184,11 @@ details p{color:var(--muted);margin:0 4px 24px;max-width:720px}
 .toggles button{min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 .92rem "Jost",sans-serif;cursor:pointer;padding:10px 18px}
 .toggles button[aria-pressed=true]{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
 .form-card .btn{width:100%;margin-top:8px}
+.form-card .btn:disabled{opacity:.65;cursor:wait;transform:none}
+.deposit-note{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--gold-soft);border-radius:16px;padding:18px 20px;margin-top:26px;background:color-mix(in srgb,var(--gold) 9%,var(--bg));color:var(--ink)}
+.deposit-note b{font-weight:600}
+.deposit-note .mark{font-family:"Cormorant Garamond",serif;font-size:1.5rem;line-height:1;color:var(--gold);margin-top:2px}
+.deposit-note p{margin:0}
 @media(max-width:700px){.fgrid{grid-template-columns:1fr}.concept-pick{grid-template-columns:repeat(2,1fr)}}
 .result{display:none;margin-top:30px;border:1px solid var(--gold-soft);border-radius:18px;padding:26px;background:var(--bg)}
 .result.show{display:block}
@@ -388,7 +393,7 @@ footer p{color:#bfa586;max-width:380px}
       <p class="eyebrow reveal">Zo werkt het</p>
       <h2 class="reveal">In drie stappen naar<br>een tafel om van te dromen</h2>
       <div class="steps">
-        <div class="step reveal"><div class="n">01</div><h3>Vraag je datum aan</h3><p>Vul het formulier hieronder in met je datum, locatie en aantal tafels. Wij laten je weten of je datum nog vrij is.</p></div>
+        <div class="step reveal"><div class="n">01</div><h3>Vraag je datum aan</h3><p>Vul het formulier hieronder in met je datum, locatie en aantal tafels. Wij laten je weten of je datum nog vrij is. Je reservering staat pas vast zodra het voorschot van €50 is voldaan.</p></div>
         <div class="step reveal"><div class="n">02</div><h3>Kies &amp; personaliseer</h3><p>Blush, Burgundy of Ivory — volledig aangepast aan jouw kleuren en stijl, met servetten naar keuze.</p></div>
         <div class="step reveal"><div class="n">03</div><h3>Geniet van je feest</h3><p>Wij brengen alles tot bij jou, vanuit Antwerpen. Jij ontvangt je gasten aan een perfect gedekte tafel.</p></div>
       </div>
@@ -407,7 +412,8 @@ footer p{color:#bfa586;max-width:380px}
         <details><summary>Kan ik de kleuren aanpassen aan mijn feest?</summary><p>Ja. Elk concept — Blush, Burgundy of Ivory — wordt volledig gepersonaliseerd in de kleuren en stijl naar jouw wens, inclusief servetten naar keuze.</p></details>
         <details><summary>Kan ik ook tafels en stoelen huren?</summary><p>Zeker. Een ronde tafel van 1,8 meter doorsnede huur je voor €15 per stuk en een stoel voor €1,50 per stuk. Stoelhoezen zijn al inbegrepen in de decoratieprijs.</p></details>
         <details><summary>Zijn er extra's mogelijk?</summary><p>Ja, je kan extra theeglazen en koffiemokken bijbestellen. Vink ze aan in het aanvraagformulier, dan bespreken we de details samen.</p></details>
-        <details><summary>Hoe boek ik?</summary><p>Vul het formulier hieronder in en verstuur je aanvraag via e-mail: je e-mailprogramma opent met alles al ingevuld, je hoeft alleen nog op verzenden te tikken. Liever via social media? Stuur ons een berichtje via <a href="https://www.instagram.com/j.o.y_decor" target="_blank" rel="noopener">@j.o.y_decor</a> op Instagram.</p></details>
+        <details><summary>Wanneer staat mijn reservering vast?</summary><p>Je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan. Na je aanvraag nemen wij contact met je op om alles te bevestigen en de betaling van het voorschot af te spreken.</p></details>
+        <details><summary>Hoe boek ik?</summary><p>Vul het formulier hieronder in en tik op verzenden. Je gegevens komen rechtstreeks bij ons terecht — je hoeft zelf geen e-mail te versturen. Liever via social media? Stuur ons een berichtje via <a href="https://www.instagram.com/j.o.y_decor" target="_blank" rel="noopener">@j.o.y_decor</a> op Instagram.</p></details>
       </div>
     </div>
   </section>
@@ -418,7 +424,8 @@ footer p{color:#bfa586;max-width:380px}
       <p class="eyebrow reveal">Boeken</p>
       <h2 class="reveal">Vraag je datum aan</h2>
       <hr class="rule reveal">
-      <p class="lead reveal">Vertel ons over je feest. Je aanvraag wordt via e-mail naar ons verstuurd: je e-mailprogramma opent met alles al ingevuld, je hoeft alleen nog op verzenden te tikken.</p>
+      <p class="lead reveal">Vertel ons over je feest en tik op verzenden. Je aanvraag komt rechtstreeks bij ons terecht, zonder dat je zelf een e-mail hoeft te versturen.</p>
+      <div class="deposit-note reveal"><span class="mark" aria-hidden="true">✦</span><p><b>Goed om te weten:</b> je reservering staat pas definitief vast zodra het voorschot van <b>€50</b> is voldaan. Na je aanvraag nemen wij contact met je op om je datum te bevestigen en het voorschot af te spreken.</p></div>
 
       <form class="form-card reveal" id="bookForm" novalidate>
         <div class="fgrid">
@@ -450,17 +457,19 @@ footer p{color:#bfa586;max-width:380px}
           <div class="f full"><label for="bericht">Je bericht</label><textarea id="bericht" placeholder="Kleuren, wensen, vragen… vertel ons alles over je feest."></textarea></div>
         </div>
         <p id="formErr" style="color:var(--burgundy);min-height:1.4em;margin:14px 0 4px" role="alert"></p>
-        <button class="btn" type="submit">Verstuur aanvraag via e-mail</button>
+        <button class="btn" type="submit" id="submitBtn">Verstuur mijn aanvraag</button>
+        <p style="color:var(--muted);font-size:.92rem;text-align:center;margin:14px 0 0">Je reservering staat pas vast na betaling van het voorschot van €50.</p>
 
-        <div class="result" id="result">
-          <h3>Je aanvraag staat klaar 🤎</h3>
-          <p>Je e-mailprogramma opent met je aanvraag al ingevuld — tik daar nog op verzenden en wij ontvangen alles via e-mail. Opent er niets? Gebruik dan de knop hieronder, of kopieer je aanvraag en stuur ze via Instagram of TikTok.</p>
-          <textarea id="resultText" readonly></textarea>
-          <div class="actions">
-            <a class="btn" id="mailBtn" href="mailto:joydecor8@gmail.com">Verstuur via e-mail</a>
-            <button class="btn alt" type="button" id="copyBtn">Kopieer aanvraag</button>
-            <a class="btn alt" href="https://www.instagram.com/j.o.y_decor" target="_blank" rel="noopener">Naar Instagram</a>
-            <a class="btn alt" href="https://www.tiktok.com/@joy.decor8" target="_blank" rel="noopener">Naar TikTok</a>
+        <div class="result" id="result" aria-live="polite">
+          <h3 id="resultTitle">Bedankt voor je aanvraag 🤎</h3>
+          <p id="resultMsg"></p>
+          <div id="resultFallback" hidden>
+            <textarea id="resultText" readonly></textarea>
+            <div class="actions">
+              <button class="btn alt" type="button" id="copyBtn">Kopieer aanvraag</button>
+              <a class="btn alt" href="https://www.instagram.com/j.o.y_decor" target="_blank" rel="noopener">Naar Instagram</a>
+              <a class="btn alt" href="https://www.tiktok.com/@joy.decor8" target="_blank" rel="noopener">Naar TikTok</a>
+            </div>
           </div>
         </div>
       </form>
@@ -478,7 +487,6 @@ footer p{color:#bfa586;max-width:380px}
       <div class="socials">
         <a href="https://www.instagram.com/j.o.y_decor" target="_blank" rel="noopener"><b>Instagram</b> @j.o.y_decor</a>
         <a href="https://www.tiktok.com/@joy.decor8" target="_blank" rel="noopener"><b>TikTok</b> @joy.decor8</a>
-        <a href="mailto:joydecor8@gmail.com"><b>E-mail</b> Stuur ons een mail</a>
         <a href="#boeken"><b>Boeken</b> Vraag je datum aan</a>
       </div>
       <div class="socials">
@@ -601,8 +609,9 @@ footer p{color:#bfa586;max-width:380px}
   var datum=document.getElementById('datum');
   datum.min=new Date().toISOString().split('T')[0];
 
-  // form -> ready-to-send request
+  // form -> sent straight to Joy Decor by e-mail (no mailbox opens for the visitor)
   var form=document.getElementById('bookForm'),err=document.getElementById('formErr');
+  var submitBtn=document.getElementById('submitBtn');
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var naam=document.getElementById('naam').value.trim();
@@ -618,6 +627,7 @@ footer p{color:#bfa586;max-width:380px}
     var datumTxt=d.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     var gasten=document.getElementById('gasten').value;
     var bericht=document.getElementById('bericht').value.trim();
+    var gelegenheid=document.getElementById('gelegenheid').value;
     var lines=[
       'Hallo Joy Decor 🤎',
       '',
@@ -625,7 +635,7 @@ footer p{color:#bfa586;max-width:380px}
       '• Naam: '+naam,
       '• Contact: '+contact,
       '• Datum: '+datumTxt,
-      '• Gelegenheid: '+document.getElementById('gelegenheid').value,
+      '• Gelegenheid: '+gelegenheid,
       '• Concept: '+concept,
       '• Aantal ronde tafels (⌀ 1,8 m): '+tafels+(gasten?' ('+gasten+' gasten)':''),
       '• Locatie: '+locatie
@@ -634,15 +644,66 @@ footer p{color:#bfa586;max-width:380px}
     if(bericht)lines.push('','Bericht: '+bericht);
     lines.push('','Is deze datum nog vrij? Alvast bedankt!');
     var body=lines.join('\n');
-    var subject='Boekingsaanvraag Joy Decor — '+datumTxt+' — '+naam;
-    var mailto='mailto:joydecor8@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-    var mailBtn=document.getElementById('mailBtn');
-    mailBtn.href=mailto;
+
+    var payload={
+      _subject:'Boekingsaanvraag Joy Decor — '+datumTxt+' — '+naam,
+      _template:'table',
+      _captcha:'false',
+      Naam:naam,
+      Contact:contact,
+      Datum:datumTxt,
+      Gelegenheid:gelegenheid,
+      Concept:concept,
+      'Aantal ronde tafels':tafels,
+      'Aantal gasten':gasten||'—',
+      Locatie:locatie,
+      "Extra's":extras.length?extras.join(', '):'—',
+      Bericht:bericht||'—',
+      Aanvraag:body
+    };
+    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){
+      payload.email=contact;
+      payload._replyto=contact;
+      payload._autoresponse='Bedankt voor je aanvraag bij Joy Decor 🤎 We hebben je gegevens goed ontvangen en nemen zo snel mogelijk contact met je op. Let op: je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan.';
+    }
+
     var result=document.getElementById('result');
-    document.getElementById('resultText').value=body;
-    result.classList.add('show');
-    result.scrollIntoView({behavior:'smooth',block:'center'});
-    mailBtn.click();
+    var resultTitle=document.getElementById('resultTitle');
+    var resultMsg=document.getElementById('resultMsg');
+    var fallback=document.getElementById('resultFallback');
+    submitBtn.disabled=true;
+    submitBtn.textContent='Aan het verzenden…';
+
+    fetch('https://formsubmit.co/ajax/'+['joydecor8','gmail.com'].join('@'),{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    }).then(function(r){
+      if(!r.ok)throw new Error('send failed');
+      return r.json();
+    }).then(function(data){
+      if(!(data&&(data.success===true||data.success==='true')))throw new Error('send failed');
+      if(data.message&&/activat|confirm/i.test(data.message))throw new Error('not yet activated');
+      resultTitle.textContent='Bedankt voor je aanvraag 🤎';
+      resultMsg.textContent='Je aanvraag is goed verzonden naar Joy Decor. Wij nemen zo snel mogelijk contact met je op om je datum te bevestigen. Let op: je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan.';
+      fallback.hidden=true;
+      result.classList.add('show');
+      result.scrollIntoView({behavior:'smooth',block:'center'});
+      form.reset();
+      setConcept('Nog niet zeker');
+      extras=[];
+      document.querySelectorAll('#extras button').forEach(function(b){b.setAttribute('aria-pressed','false');});
+    }).catch(function(){
+      resultTitle.textContent='Verzenden is niet gelukt';
+      resultMsg.textContent='Er ging iets mis bij het verzenden. Probeer het nog eens, of kopieer je aanvraag hieronder en stuur ze via Instagram of TikTok. Je reservering staat pas vast na betaling van het voorschot van €50.';
+      document.getElementById('resultText').value=body;
+      fallback.hidden=false;
+      result.classList.add('show');
+      result.scrollIntoView({behavior:'smooth',block:'center'});
+    }).then(function(){
+      submitBtn.disabled=false;
+      submitBtn.textContent='Verstuur mijn aanvraag';
+    });
   });
 
   var copyBtn=document.getElementById('copyBtn');
