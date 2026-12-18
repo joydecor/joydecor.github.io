@@ -430,7 +430,8 @@ footer p{color:#bfa586;max-width:380px}
       <form class="form-card reveal" id="bookForm" novalidate>
         <div class="fgrid">
           <div class="f"><label for="naam">Je naam *</label><input id="naam" required autocomplete="name" placeholder="bv. Sara Janssens"></div>
-          <div class="f"><label for="contact">Telefoon of e-mail *</label><input id="contact" required autocomplete="tel" placeholder="Zo kunnen we je bereiken"></div>
+          <div class="f"><label for="contact">Telefoonnummer *</label><input id="contact" type="tel" required autocomplete="tel" placeholder="Zo kunnen we je bereiken"></div>
+          <div class="f full"><label for="email">E-mailadres *</label><input id="email" type="email" required autocomplete="email" inputmode="email" placeholder="bv. sara@voorbeeld.be"></div>
           <div class="f"><label for="datum">Datum van je feest *</label><input id="datum" type="date" required></div>
           <div class="f"><label for="gelegenheid">Gelegenheid</label>
             <select id="gelegenheid">
@@ -456,6 +457,7 @@ footer p{color:#bfa586;max-width:380px}
             </div></div>
           <div class="f full"><label for="bericht">Je bericht</label><textarea id="bericht" placeholder="Kleuren, wensen, vragen… vertel ons alles over je feest."></textarea></div>
         </div>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <p id="formErr" style="color:var(--burgundy);min-height:1.4em;margin:14px 0 4px" role="alert"></p>
         <button class="btn" type="submit" id="submitBtn">Verstuur mijn aanvraag</button>
         <p style="color:var(--muted);font-size:.92rem;text-align:center;margin:14px 0 0">Je reservering staat pas vast na betaling van het voorschot van €50.</p>
@@ -616,10 +618,16 @@ footer p{color:#bfa586;max-width:380px}
     e.preventDefault();
     var naam=document.getElementById('naam').value.trim();
     var contact=document.getElementById('contact').value.trim();
+    var email=document.getElementById('email').value.trim();
     var locatie=document.getElementById('locatie').value.trim();
     var tafels=document.getElementById('tafels').value;
-    if(!naam||!contact||!datum.value||!locatie||!tafels){
-      err.textContent='Vul nog even je naam, contactgegevens, datum, locatie en aantal tafels in.';
+    if(!naam||!contact||!email||!datum.value||!locatie||!tafels){
+      err.textContent='Vul nog even je naam, telefoonnummer, e-mailadres, datum, locatie en aantal tafels in.';
+      return;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      err.textContent='Vul een geldig e-mailadres in, bv. sara@voorbeeld.be.';
+      document.getElementById('email').focus();
       return;
     }
     err.textContent='';
@@ -633,7 +641,8 @@ footer p{color:#bfa586;max-width:380px}
       '',
       'Ik wil graag tafeldecoratie aanvragen:',
       '• Naam: '+naam,
-      '• Contact: '+contact,
+      '• Telefoon: '+contact,
+      '• E-mail: '+email,
       '• Datum: '+datumTxt,
       '• Gelegenheid: '+gelegenheid,
       '• Concept: '+concept,
@@ -645,12 +654,11 @@ footer p{color:#bfa586;max-width:380px}
     lines.push('','Is deze datum nog vrij? Alvast bedankt!');
     var body=lines.join('\n');
 
-    var payload={
-      _subject:'Boekingsaanvraag Joy Decor — '+datumTxt+' — '+naam,
-      _template:'table',
-      _captcha:'false',
+    var onderwerp='Boekingsaanvraag Joy Decor — '+datumTxt+' — '+naam;
+    var velden={
       Naam:naam,
-      Contact:contact,
+      Telefoon:contact,
+      'E-mailadres':email,
       Datum:datumTxt,
       Gelegenheid:gelegenheid,
       Concept:concept,
@@ -661,11 +669,7 @@ footer p{color:#bfa586;max-width:380px}
       Bericht:bericht||'—',
       Aanvraag:body
     };
-    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){
-      payload.email=contact;
-      payload._replyto=contact;
-      payload._autoresponse='Bedankt voor je aanvraag bij Joy Decor 🤎 We hebben je gegevens goed ontvangen en nemen zo snel mogelijk contact met je op. Let op: je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan.';
-    }
+    var isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     var result=document.getElementById('result');
     var resultTitle=document.getElementById('resultTitle');
@@ -674,16 +678,7 @@ footer p{color:#bfa586;max-width:380px}
     submitBtn.disabled=true;
     submitBtn.textContent='Aan het verzenden…';
 
-    fetch('https://formsubmit.co/ajax/'+['joydecor8','gmail.com'].join('@'),{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(payload)
-    }).then(function(r){
-      if(!r.ok)throw new Error('send failed');
-      return r.json();
-    }).then(function(data){
-      if(!(data&&(data.success===true||data.success==='true')))throw new Error('send failed');
-      if(data.message&&/activat|confirm/i.test(data.message))throw new Error('not yet activated');
+    function showSuccess(){
       resultTitle.textContent='Bedankt voor je aanvraag 🤎';
       resultMsg.textContent='Je aanvraag is goed verzonden naar Joy Decor. Wij nemen zo snel mogelijk contact met je op om je datum te bevestigen. Let op: je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan.';
       fallback.hidden=true;
@@ -693,14 +688,61 @@ footer p{color:#bfa586;max-width:380px}
       setConcept('Nog niet zeker');
       extras=[];
       document.querySelectorAll('#extras button').forEach(function(b){b.setAttribute('aria-pressed','false');});
-    }).catch(function(){
-      resultTitle.textContent='Verzenden is niet gelukt';
-      resultMsg.textContent='Er ging iets mis bij het verzenden. Probeer het nog eens, of kopieer je aanvraag hieronder en stuur ze via Instagram of TikTok. Je reservering staat pas vast na betaling van het voorschot van €50.';
+    }
+    function showFallback(bijnaKlaar){
+      resultTitle.textContent=bijnaKlaar?'Bijna klaar 🤎':'Verzenden is niet gelukt';
+      resultMsg.textContent=(bijnaKlaar
+        ?'Kopieer je aanvraag hieronder en stuur ze via Instagram of TikTok, dan reageren wij zo snel mogelijk. '
+        :'Er ging iets mis bij het verzenden. Probeer het nog eens, of kopieer je aanvraag hieronder en stuur ze via Instagram of TikTok. ')
+        +'Je reservering staat pas vast na betaling van het voorschot van €50.';
       document.getElementById('resultText').value=body;
       fallback.hidden=false;
       result.classList.add('show');
       result.scrollIntoView({behavior:'smooth',block:'center'});
-    }).then(function(){
+    }
+
+    // Spamval: echte bezoekers zien dit veld niet en laten het leeg.
+    if(document.getElementById('website').value){showSuccess();submitBtn.disabled=false;submitBtn.textContent='Verstuur mijn aanvraag';return;}
+
+    function postJson(url,payload){
+      var opt={method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)};
+      var timer=null;
+      if(window.AbortController){
+        var ctrl=new AbortController();opt.signal=ctrl.signal;
+        timer=setTimeout(function(){ctrl.abort();},15000);
+      }
+      return fetch(url,opt).then(function(r){
+        if(timer)clearTimeout(timer);
+        if(!r.ok)throw new Error('send failed');
+        return r.json();
+      }).then(function(data){
+        if(!(data&&(data.success===true||data.success==='true')))throw new Error('send failed');
+        if(data.message&&/activat|confirm/i.test(data.message))throw new Error('not yet activated');
+        return data;
+      },function(e){if(timer)clearTimeout(timer);throw e;});
+    }
+
+    // Verzending via Web3Forms (gratis, geen mailbox die opent bij de klant,
+    // e-mailadres van Joy Decor blijft onzichtbaar — alleen de sleutel staat
+    // in de code). De gratis sleutel wordt aangevraagd op web3forms.com met
+    // het e-mailadres van Joy Decor en komt per mail toe; plak ze hieronder
+    // tussen de aanhalingstekens. Zolang ze leeg is, krijgt de bezoeker de
+    // kopieer-en-stuur-via-Instagram/TikTok-route te zien.
+    var WEB3FORMS_ACCESS_KEY='e9ff35f1-bb05-4f91-a3ac-c644678b5155';
+    function viaWeb3Forms(){
+      var payload={access_key:WEB3FORMS_ACCESS_KEY,subject:onderwerp,from_name:'Joy Decor website',botcheck:false};
+      if(isEmail){payload.email=email;payload.replyto=email;}
+      Object.keys(velden).forEach(function(k){payload[k]=velden[k];});
+      return postJson('https://api.web3forms.com/submit',payload);
+    }
+
+    if(!WEB3FORMS_ACCESS_KEY){
+      showFallback(true);
+      submitBtn.disabled=false;
+      submitBtn.textContent='Verstuur mijn aanvraag';
+      return;
+    }
+    viaWeb3Forms().then(showSuccess,function(){showFallback(false);}).then(function(){
       submitBtn.disabled=false;
       submitBtn.textContent='Verstuur mijn aanvraag';
     });
