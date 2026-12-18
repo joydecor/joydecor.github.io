@@ -86,7 +86,7 @@ header:not(.scrolled) .burger{color:#fff}
 
 /* marquee */
 .marquee{background:var(--dark);color:#e9d6ba;overflow:hidden;padding:16px 0}
-.marquee .track{display:flex;gap:48px;width:max-content;animation:slide 30s linear infinite;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.25rem;white-space:nowrap}
+.marquee .track{display:flex;width:max-content;animation:slide 60s linear infinite;will-change:transform;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.25rem;white-space:nowrap}.marquee .track span{padding-right:48px}
 @keyframes slide{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.marquee .track{animation:none}html{scroll-behavior:auto}}
 
