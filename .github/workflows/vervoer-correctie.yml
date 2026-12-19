@@ -26,9 +26,10 @@ jobs:
                 ('Vervoer is gratis tot 25 km vanaf Antwerpen. Daarboven rekenen we \u20ac0,40 per kilometer over de volledige afstand.', 'Vervoer is gratis tot en met 25 km vanaf Antwerpen. Daarboven rekenen we \u20ac0,40 per kilometer heen en terug over de volledige afstand (30 km = \u20ac24 vervoer).'),
                 ('Tot en met 25 km gratis. Daarboven \u20ac0,40/km over de volledige afstand \u2014 26 km is dus \u20ac10,40.', 'Tot en met 25 km gratis. Daarboven \u20ac0,40/km heen en terug over de volledige afstand \u2014 30 km is dus \u20ac24.'),
                 ('Tot 25 km vanaf Antwerpen is het vervoer gratis. Ligt je locatie verder, dan rekenen we \u20ac0,40 per kilometer over de volledige afstand: 26 km is dus \u20ac10,40.', 'Tot en met 25 km vanaf Antwerpen is het vervoer gratis. Ligt je locatie verder, dan rekenen we \u20ac0,40 per kilometer heen en terug over de volledige afstand: 30 km is dus \u20ac24 vervoer.'),
-                ('var vervoer=state.km<=25?0:state.km*0.4;', 'var vervoer=state.km<=25?0:state.km*2*0.4;'),
+                ('vervoer=state.km<=25?0:state.km*0.4,', 'vervoer=state.km<=25?0:state.km*2*0.4,'),
                 ("'Vervoer \u00b7 '+state.km+' km \u00d7 \u20ac0,40'", "'Vervoer \u00b7 '+state.km+' km heen en terug \u00d7 \u20ac0,40'"),
-                ("(state.km>25?', '+fmt(state.km*0.4):' (gratis)')", "(state.km>25?', heen en terug '+fmt(state.km*2*0.4):' (gratis)')"),
+                ("'Vervoer \u00b7 gratis tot 25 km'", "'Vervoer \u00b7 gratis tot en met 25 km'"),
+                ("(state.km<=25?', gratis':', '+fmt(state.km*0.4))", "(state.km<=25?', gratis':', heen en terug '+fmt(state.km*2*0.4))"),
             ]
             for oud, nieuw in vervangingen:
                 aantal = html.count(oud)
