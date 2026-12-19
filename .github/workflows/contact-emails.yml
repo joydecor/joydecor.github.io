@@ -1,0 +1,37 @@
+name: Contactadressen implementeren
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  implementeer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Footer en ankers controleren
+        run: |
+          python3 <<'PY'
+          import re
+          index = open('index.html', encoding='utf-8').read()
+          privacy = open('privacyverklaring.html', encoding='utf-8').read()
+          def schoon(s):
+              return re.sub(r'[A-Za-z0-9+/=]{80,}', '[lang]', s)
+          print('index tekens:', len(index))
+          print('footer open:', index.count('<footer'), 'footer sluit:', index.count('</footer>'))
+          for m in re.finditer(r'<footer[^>]*>', index):
+              print('FOOTER OPEN CONTEXT:', schoon(index[max(0,m.start()-300):m.start()+800]))
+          posities = [m.start() for m in re.finditer(r'privacyverklaring\.html', index)]
+          print('privacy-links in index:', len(posities))
+          for p in posities:
+              print('PRIVACYLINK CONTEXT:', schoon(index[max(0,p-600):p+600]))
+          anker = '"@id": "https://joydecor.be/#bedrijf", "name": "Joy Decor", "url": "https://joydecor.be/",'
+          print('jsonld anker aantal:', index.count(anker))
+          print('info al in index:', index.count('info@joydecor.be'))
+          a1 = 'U kunt contact met ons opnemen via het <a href="/">boekingsformulier op deze website</a>'
+          a2 = 'contact met ons opnemen via het formulier op onze website of via de sociale media'
+          print('privacy anker 1:', privacy.count(a1), 'anker 2:', privacy.count(a2))
+          print('einde index:', schoon(index[-1500:]))
+          PY
