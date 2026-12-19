@@ -1,0 +1,21 @@
+name: Footerlink toevoegen
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  footer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Footerlink en lettertype aanpassen
+        run: |
+          perl -i -pe 's{Antwerpen · België</span>}{Antwerpen · België · <a href="privacyverklaring.html" style="color:inherit;">Privacyverklaring</a></span>}' index.html
+          perl -i -pe 's/Playfair Display/Cormorant Garamond/g; s/Playfair\+Display/Cormorant+Garamond/g' privacyverklaring.html
+          grep -c 'privacyverklaring.html">Privacyverklaring' index.html
+      - name: Commit en push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html privacyverklaring.html
+          git commit -m "Footerlink naar privacyverklaring toevoegen"
+          git push
