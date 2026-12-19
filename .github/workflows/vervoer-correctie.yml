@@ -1,0 +1,59 @@
+name: Vervoer-correctie (tijdelijk)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vervoer-correctie.yml']
+permissions:
+  contents: write
+jobs:
+  corrigeer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pas vervoersregel aan (heen en terug boven 25 km)
+        run: |
+            python3 - <<'PY'
+            import pathlib
+            index = pathlib.Path('index.html')
+            llms = pathlib.Path('llms.txt')
+            privacy = pathlib.Path('privacyverklaring.html')
+            html = index.read_text(encoding='utf-8')
+            txt = llms.read_text(encoding='utf-8')
+            assert 'vervoer' not in privacy.read_text(encoding='utf-8').lower(), 'privacy bevat toch vervoer'
+            vervangingen = [
+                ('Tot 25 km vanaf Antwerpen vervoeren we gratis. Daarboven rekenen we \u20ac0,40 per kilometer over de volledige afstand.', 'Tot en met 25 km vanaf Antwerpen vervoeren we gratis. Daarboven rekenen we \u20ac0,40 per kilometer heen en terug over de volledige afstand: 30 km is dus \u20ac24 vervoer.'),
+                ('Vervoer is gratis tot 25 km vanaf Antwerpen. Daarboven rekenen we \u20ac0,40 per kilometer over de volledige afstand.', 'Vervoer is gratis tot en met 25 km vanaf Antwerpen. Daarboven rekenen we \u20ac0,40 per kilometer heen en terug over de volledige afstand (30 km = \u20ac24 vervoer).'),
+                ('Tot en met 25 km gratis. Daarboven \u20ac0,40/km over de volledige afstand \u2014 26 km is dus \u20ac10,40.', 'Tot en met 25 km gratis. Daarboven \u20ac0,40/km heen en terug over de volledige afstand \u2014 30 km is dus \u20ac24.'),
+                ('Tot 25 km vanaf Antwerpen is het vervoer gratis. Ligt je locatie verder, dan rekenen we \u20ac0,40 per kilometer over de volledige afstand: 26 km is dus \u20ac10,40.', 'Tot en met 25 km vanaf Antwerpen is het vervoer gratis. Ligt je locatie verder, dan rekenen we \u20ac0,40 per kilometer heen en terug over de volledige afstand: 30 km is dus \u20ac24 vervoer.'),
+                ('var vervoer=state.km<=25?0:state.km*0.4;', 'var vervoer=state.km<=25?0:state.km*2*0.4;'),
+                ("'Vervoer \u00b7 '+state.km+' km \u00d7 \u20ac0,40'", "'Vervoer \u00b7 '+state.km+' km heen en terug \u00d7 \u20ac0,40'"),
+                ("(state.km>25?', '+fmt(state.km*0.4):' (gratis)')", "(state.km>25?', heen en terug '+fmt(state.km*2*0.4):' (gratis)')"),
+            ]
+            for oud, nieuw in vervangingen:
+                aantal = html.count(oud)
+                assert aantal == 1, f'verwacht 1x, vond {aantal}x: {oud!r}'
+                html = html.replace(oud, nieuw)
+            oud = '- Vervoer vanuit Antwerpen: tot en met 25 km gratis; daarboven \u20ac0,40 per km over de volledige afstand.'
+            nieuw = '- Vervoer vanuit Antwerpen: tot en met 25 km gratis; daarboven \u20ac0,40 per km heen en terug over de volledige afstand (bijvoorbeeld 30 km = \u20ac24 vervoer).'
+            assert txt.count(oud) == 1, 'llms-regel niet exact 1x gevonden'
+            txt = txt.replace(oud, nieuw)
+            assert '10,40' not in html and '10,40' not in txt
+            assert 'state.km*0.4' not in html
+            for km, verwacht in [(25, 0), (26, 20.80), (30, 24.00), (50, 40.00)]:
+                bedrag = 0 if km <= 25 else km * 2 * 0.4
+                assert abs(bedrag - verwacht) < 1e-9, (km, bedrag)
+                print(f'{km} km = \u20ac{bedrag:.2f}')
+            index.write_text(html, encoding='utf-8')
+            llms.write_text(txt, encoding='utf-8')
+            print('Alle vervangingen toegepast; 10,40 komt nergens meer voor.')
+            PY
+      - name: Commit en push naar main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -q .github/workflows/vervoer-correctie.yml
+          git add index.html llms.txt
+          git diff --cached --stat
+          git commit -m 'Corrigeer vervoer: boven 25 km heen en terug aan \u20ac0,40/km'
+          git push
