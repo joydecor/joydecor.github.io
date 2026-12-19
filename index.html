@@ -212,13 +212,16 @@ footer p{color:#bfa586;max-width:380px}
 .copy{border-top:1px solid #463325;margin-top:44px;padding-top:24px;color:#9c7f63;font-size:.88rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 
+:focus-visible{outline:2px solid #c9a87c;outline-offset:3px}
 </style>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
 </head>
 <body>
 
 <header id="hdr">
   <div class="wrap nav">
-    <a class="logo" href="#top"><b>JOY</b><span>Decor</span></a>
+    <a class="logo" href="#top" title="JOY Decor"><b>JOY</b><span>Decor</span></a>
     <button class="burger" id="burger" aria-label="Menu openen" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="links" id="links" aria-label="Hoofdmenu tafeldecoratie verhuur Antwerpen">
       <a href="#concepten" title="Tafeldecoratie concepten Blush, Burgundy en Ivory">Concepten</a>
@@ -226,7 +229,7 @@ footer p{color:#bfa586;max-width:380px}
       <a href="#prijzen" title="Prijs tafeldecoratie huren: 35 euro per tafel">Prijzen</a>
       <a href="#galerij" title="Galerij tafeldecoratie voor huwelijken en feesten in België">Galerij</a>
       <a href="#faq" title="Veelgestelde vragen over tafeldecoratie huren in België">Vragen</a>
-      <a class="btn" href="#boeken">Boek nu</a>
+      <a class="btn" href="#boeken" title="Boek nu">Boek nu</a>
     </nav>
   </div>
 </header>
@@ -240,8 +243,8 @@ footer p{color:#bfa586;max-width:380px}
       <h1>Jouw moment, <em>onze decoratie.</em></h1>
       <p>Stijlvolle en complete tafeldecoratie voor al jouw gelegenheden — van huwelijk tot geboortefeest. Kies je concept en laat het volledig personaliseren in de kleuren en stijl naar jouw wens.</p>
       <div class="cta">
-        <a class="btn" href="#boeken">Vraag je datum aan</a>
-        <a class="btn ghost" href="#concepten">Bekijk de concepten</a>
+        <a class="btn" href="#boeken" title="Vraag je datum aan">Vraag je datum aan</a>
+        <a class="btn ghost" href="#concepten" title="Bekijk de concepten">Bekijk de concepten</a>
       </div>
       <div class="facts">
         <div class="fact"><b>€35</b><span>per ronde tafel ⌀ 1,8 m · 10 pers.</span></div>
@@ -340,7 +343,7 @@ footer p{color:#bfa586;max-width:380px}
       <div class="calc">
         <div class="reveal">
           <div class="field">
-            <label>Ronde tafels met decoratie (⌀ 1,8 m) — €35 / tafel</label>
+            <label for="naam">Ronde tafels met decoratie (⌀ 1,8 m) — €35 / tafel</label>
             <div class="stepper" data-key="tafels"><button type="button" data-d="-1" aria-label="Minder tafels">−</button><output>5</output><button type="button" data-d="1" aria-label="Meer tafels">+</button></div>
             <p class="hint">Elke ronde tafel van 1,8 meter doorsnede is gedekt voor 10 personen.</p>
           </div>
@@ -427,18 +430,18 @@ footer p{color:#bfa586;max-width:380px}
       <p class="lead reveal">Vertel ons over je feest en tik op verzenden. Je aanvraag komt rechtstreeks bij ons terecht, zonder dat je zelf een e-mail hoeft te versturen.</p>
       <div class="deposit-note reveal"><span class="mark" aria-hidden="true">✦</span><p><b>Goed om te weten:</b> je reservering staat pas definitief vast zodra het voorschot van <b>€50</b> is voldaan. Na je aanvraag nemen wij contact met je op om je datum te bevestigen en het voorschot af te spreken.</p></div>
 
-      <form class="form-card reveal" id="bookForm" novalidate>
+      <form class="form-card reveal" id="bookForm" novalidate><input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="fgrid">
-          <div class="f"><label for="naam">Je naam *</label><input id="naam" required autocomplete="name" placeholder="bv. Sara Janssens"></div>
-          <div class="f"><label for="contact">Telefoonnummer *</label><input id="contact" type="tel" required autocomplete="tel" placeholder="Zo kunnen we je bereiken"></div>
-          <div class="f full"><label for="email">E-mailadres *</label><input id="email" type="email" required autocomplete="email" inputmode="email" placeholder="bv. sara@voorbeeld.be"></div>
+          <div class="f"><label for="naam">Je naam *</label><input aria-label="bv. Sara Janssens" id="naam" required autocomplete="name" placeholder="bv. Sara Janssens"></div>
+          <div class="f"><label for="contact">Telefoonnummer *</label><input aria-label="Zo kunnen we je bereiken" id="contact" type="tel" required autocomplete="tel" placeholder="Zo kunnen we je bereiken"></div>
+          <div class="f full"><label for="email">E-mailadres *</label><input aria-label="bv. sara@voorbeeld.be" id="email" type="email" required autocomplete="email" inputmode="email" placeholder="bv. sara@voorbeeld.be"></div>
           <div class="f"><label for="datum">Datum van je feest *</label><input id="datum" type="date" required></div>
           <div class="f"><label for="gelegenheid">Gelegenheid</label>
             <select id="gelegenheid">
               <option>Huwelijk</option><option>Geboortefeest</option><option>Verjaardag</option>
               <option>Verloving</option><option>Babyborrel</option><option>Andere gelegenheid</option>
             </select></div>
-          <div class="f full"><label>Kies je concept</label>
+          <div class="f full"><label for="tafels">Kies je concept</label>
             <div class="concept-pick" id="conceptPick">
               <button type="button" data-v="Blush" aria-pressed="false">Blush</button>
               <button type="button" data-v="Burgundy" aria-pressed="false">Burgundy</button>
@@ -446,16 +449,16 @@ footer p{color:#bfa586;max-width:380px}
               <button type="button" data-v="Nog niet zeker" aria-pressed="true">Nog niet zeker</button>
             </div></div>
           <div class="f"><label for="tafels">Aantal ronde tafels (⌀ 1,8 m) *</label><input id="tafels" type="number" min="1" max="100" value="5" required></div>
-          <div class="f"><label for="gasten">Aantal gasten</label><input id="gasten" type="number" min="1" max="1000" placeholder="bv. 50"></div>
-          <div class="f full"><label for="locatie">Locatie / gemeente *</label><input id="locatie" required placeholder="bv. Feestzaal in Antwerpen"></div>
-          <div class="f full"><label>Extra's</label>
+          <div class="f"><label for="gasten">Aantal gasten</label><input aria-label="bv. 50" id="gasten" type="number" min="1" max="1000" placeholder="bv. 50"></div>
+          <div class="f full"><label for="locatie">Locatie / gemeente *</label><input aria-label="bv. Feestzaal in Antwerpen" id="locatie" required placeholder="bv. Feestzaal in Antwerpen"></div>
+          <div class="f full"><label for="bericht">Extra's</label>
             <div class="toggles" id="extras">
               <button type="button" data-v="Theeglazen" aria-pressed="false">Theeglazen</button>
               <button type="button" data-v="Koffiemokken" aria-pressed="false">Koffiemokken</button>
               <button type="button" data-v="Tafels huren" aria-pressed="false">Tafels huren</button>
               <button type="button" data-v="Stoelen huren" aria-pressed="false">Stoelen huren</button>
             </div></div>
-          <div class="f full"><label for="bericht">Je bericht</label><textarea id="bericht" placeholder="Kleuren, wensen, vragen… vertel ons alles over je feest."></textarea></div>
+          <div class="f full"><label for="bericht">Je bericht</label><textarea aria-label="Kleuren, wensen, vragen… vertel ons alles over je feest." id="bericht" placeholder="Kleuren, wensen, vragen… vertel ons alles over je feest."></textarea></div>
         </div>
         <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <p id="formErr" style="color:var(--burgundy);min-height:1.4em;margin:14px 0 4px" role="alert"></p>
@@ -483,7 +486,7 @@ footer p{color:#bfa586;max-width:380px}
   <div class="wrap">
     <div class="foot">
       <div>
-        <a class="logo" href="#top"><b>JOY</b><span>Decor</span></a>
+        <a class="logo" href="#top" title="JOY Decor"><b>JOY</b><span>Decor</span></a>
         <p>Stijlvolle en complete tafeldecoratie verhuur voor bijzondere momenten, vanuit Antwerpen.</p>
       </div>
       <div class="socials">
@@ -497,7 +500,7 @@ footer p{color:#bfa586;max-width:380px}
         <a href="#galerij" title="Galerij tafeldecoratie voor huwelijken en feesten in België"><b>Galerij</b> Onze tafels</a>
       </div>
     </div>
-    <div class="copy"><span>© Joy Decor — tafeldecoratie verhuur</span><span>Antwerpen · België</span></div>
+    <div class="copy"><span>© Joy Decor — tafeldecoratie verhuur</span><span>Antwerpen · België · <a href="privacyverklaring.html" style="color:inherit;" title="Privacyverklaring van Joy Decor">Privacyverklaring</a></span></div>
   </div>
 </footer>
 
