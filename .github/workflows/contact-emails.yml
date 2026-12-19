@@ -11,27 +11,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Footer en ankers controleren
+      - name: Contactadressen toevoegen
         run: |
           python3 <<'PY'
-          import re
           index = open('index.html', encoding='utf-8').read()
           privacy = open('privacyverklaring.html', encoding='utf-8').read()
-          def schoon(s):
-              return re.sub(r'[A-Za-z0-9+/=]{80,}', '[lang]', s)
-          print('index tekens:', len(index))
-          print('footer open:', index.count('<footer'), 'footer sluit:', index.count('</footer>'))
-          for m in re.finditer(r'<footer[^>]*>', index):
-              print('FOOTER OPEN CONTEXT:', schoon(index[max(0,m.start()-300):m.start()+800]))
-          posities = [m.start() for m in re.finditer(r'privacyverklaring\.html', index)]
-          print('privacy-links in index:', len(posities))
-          for p in posities:
-              print('PRIVACYLINK CONTEXT:', schoon(index[max(0,p-600):p+600]))
-          anker = '"@id": "https://joydecor.be/#bedrijf", "name": "Joy Decor", "url": "https://joydecor.be/",'
-          print('jsonld anker aantal:', index.count(anker))
-          print('info al in index:', index.count('info@joydecor.be'))
-          a1 = 'U kunt contact met ons opnemen via het <a href="/">boekingsformulier op deze website</a>'
-          a2 = 'contact met ons opnemen via het formulier op onze website of via de sociale media'
-          print('privacy anker 1:', privacy.count(a1), 'anker 2:', privacy.count(a2))
-          print('einde index:', schoon(index[-1500:]))
+          assert 'info@joydecor.be' not in index, 'info staat al in index'
+          assert 'info@joydecor.be' not in privacy, 'info staat al in privacy'
+          oud_json = '"@id": "https://joydecor.be/#bedrijf", "name": "Joy Decor", "url": "https://joydecor.be/",'
+          nieuw_json = '"@id": "https://joydecor.be/#bedrijf", "name": "Joy Decor", "email": "info@joydecor.be", "url": "https://joydecor.be/",'
+          assert index.count(oud_json) == 1, 'jsonld anker niet uniek'
+          index = index.replace(oud_json, nieuw_json)
+          copy_anker = '<div class="copy">'
+          assert index.count(copy_anker) == 1, 'copy anker niet uniek'
+          linkstijl = 'display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0.35rem;overflow-wrap:anywhere'
+          blok = (
+              '<nav class="socials" aria-label="E-mailcontact" '
+              'style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.5rem 2rem;margin:1.5rem 0 0;text-align:center">\n'
+              '<a href="mailto:info@joydecor.be" style="' + linkstijl + '"><b>Algemene vragen</b> info@joydecor.be</a>\n'
+              '<a href="mailto:contact@joydecor.be" style="' + linkstijl + '"><b>Contact</b> contact@joydecor.be</a>\n'
+              '<a href="mailto:support@joydecor.be" style="' + linkstijl + '"><b>Hulp/support</b> support@joydecor.be</a>\n'
+              '</nav>\n'
+          )
+          index = index.replace(copy_anker, blok + copy_anker)
+          oud_priv = 'U kunt contact met ons opnemen via het <a href="/">boekingsformulier op deze website</a>'
+          nieuw_priv = 'U kunt contact met ons opnemen via e-mail (<a href="mailto:info@joydecor.be">info@joydecor.be</a>), via het <a href="/">boekingsformulier op deze website</a>'
+          assert privacy.count(oud_priv) == 1, 'privacy anker niet uniek'
+          privacy = privacy.replace(oud_priv, nieuw_priv)
+          open('index.html', 'w', encoding='utf-8').write(index)
+          open('privacyverklaring.html', 'w', encoding='utf-8').write(privacy)
+          for adres in ('info@joydecor.be', 'contact@joydecor.be', 'support@joydecor.be'):
+              print(adres, 'in index:', index.count(adres), 'in privacy:', privacy.count(adres))
+          print('mailto links index:', index.count('mailto:'))
           PY
+      - name: Wijzigingen vastleggen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html privacyverklaring.html
+          git diff --cached --stat
+          git commit -m "Contactadressen toevoegen aan homepage en privacyverklaring"
+          git push
