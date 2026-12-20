@@ -11,30 +11,68 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 <<'PY'
-          import re, html, json, io, urllib.request
+          import re, html, json, io, time, urllib.request, urllib.parse
           from PIL import Image
-          UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
+          UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'nl-BE,nl;q=0.9'}
           def get(url, headers=None):
               h = dict(UA)
               if headers:
                   h.update(headers)
               return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30).read()
-          url = None
-          try:
-              data = get('https://i.instagram.com/api/v1/users/web_profile_info/?username=j.o.y_decor', {'x-ig-app-id': '936619743392459'})
-              url = json.loads(data)['data']['user']['profile_pic_url_hd']
-              print('bron: web_profile_info')
-          except Exception as e:
-              print('api mislukt', e)
-          if not url:
-              page = get('https://www.instagram.com/j.o.y_decor/').decode('utf-8', 'ignore')
+          def og(page):
               m = re.search(r'property="og:image" content="([^"]+)"', page) or re.search(r'content="([^"]+)" property="og:image"', page)
-              url = html.unescape(m.group(1))
-              print('bron: og:image')
-          url = re.sub(r's\d+x\d+', 's1080x1080', url)
-          print('logo-host', url.split('/')[2])
-          raw = get(url)
-          img = Image.open(io.BytesIO(raw)).convert('RGB')
+              return html.unescape(m.group(1)) if m else None
+          def candidates():
+              urls = []
+              try:
+                  data = get('https://i.instagram.com/api/v1/users/web_profile_info/?username=j.o.y_decor', {'x-ig-app-id': '936619743392459'})
+                  urls.append(json.loads(data)['data']['user']['profile_pic_url_hd'])
+                  print('bron ok: web_profile_info')
+              except Exception as e:
+                  print('web_profile_info mislukt', e)
+              for u in ['https://www.instagram.com/j.o.y_decor/', 'https://www.instagram.com/j.o.y_decor/embed/']:
+                  try:
+                      found = og(get(u).decode('utf-8', 'ignore'))
+                      if found:
+                          urls.append(found)
+                          print('bron ok:', u)
+                  except Exception as e:
+                      print(u, 'mislukt', e)
+              try:
+                  data = get('https://api.instagram.com/oembed/?url=' + urllib.parse.quote('https://www.instagram.com/j.o.y_decor/'))
+                  urls.append(json.loads(data)['thumbnail_url'])
+                  print('bron ok: oembed')
+              except Exception as e:
+                  print('oembed mislukt', e)
+              return urls
+          img = None
+          for attempt in range(3):
+              for url in candidates():
+                  for variant in [re.sub(r's\d+x\d+', 's1080x1080', url), url]:
+                      try:
+                          cand = Image.open(io.BytesIO(get(variant))).convert('RGB')
+                          print('kandidaat', cand.size, variant.split('/')[2])
+                          if min(cand.size) >= 100:
+                              img = cand
+                              break
+                      except Exception as e:
+                          print('download mislukt', e)
+                  if img:
+                      break
+              if img:
+                  break
+              print('poging', attempt + 1, 'zonder resultaat, even wachten')
+              time.sleep(20)
+          if img is None:
+              try:
+                  cand = Image.open(io.BytesIO(get('https://unavatar.io/instagram/j.o.y_decor?fallback=false'))).convert('RGB')
+                  print('unavatar kandidaat', cand.size)
+                  if min(cand.size) >= 100:
+                      img = cand
+              except Exception as e:
+                  print('unavatar mislukt', e)
+          if img is None:
+              raise SystemExit('Geen logo kunnen ophalen')
           print('origineel formaat', img.size)
           w, h = img.size
           s = min(w, h)
