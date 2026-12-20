@@ -19,14 +19,19 @@ jobs:
               if headers:
                   h.update(headers)
               return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30).read()
-          def extract(text):
+          def extract(text, official):
               t = text.replace(chr(92) + '/', '/').replace(chr(92) + 'u0026', '&')
               found = []
-              for pat in [r'property="og:image" content="([^"]+)"', r'content="([^"]+)" property="og:image"', r'"profile_pic_url_hd"\s*:\s*"([^"]+)"', r'"profile_pic_url"\s*:\s*"([^"]+)"', r'"profilePicUrl"\s*:\s*"([^"]+)"']:
+              pats = [r'"profile_pic_url_hd"\s*:\s*"([^"]+)"', r'"profile_pic_url"\s*:\s*"([^"]+)"', r'"profilePicUrl"\s*:\s*"([^"]+)"']
+              if official:
+                  pats = [r'property="og:image" content="([^"]+)"', r'content="([^"]+)" property="og:image"'] + pats
+              for pat in pats:
                   for m in re.finditer(pat, t):
                       found.append(html.unescape(m.group(1)))
               for m in re.finditer(r'https://scontent[^\s"<>]+?\.jpg[^\s"<>]*', t):
-                  found.append(html.unescape(m.group(0)))
+                  u = html.unescape(m.group(0))
+                  if '-19/' in u or 'profile_pic' in u:
+                      found.append(u)
               return found
           def candidates():
               urls = []
@@ -37,22 +42,22 @@ jobs:
                       print('bron ok: api')
                   except Exception as e:
                       print('api mislukt', e)
-              pages = ['https://www.instagram.com/j.o.y_decor/', 'https://www.threads.com/@j.o.y_decor', 'https://www.threads.net/@j.o.y_decor', 'https://www.picuki.com/profile/j.o.y_decor', 'https://imginn.com/j.o.y_decor/', 'https://dumpor.io/v/j.o.y_decor', 'https://www.tiktok.com/@j.o.y_decor', 'https://web.archive.org/web/2026/https://www.instagram.com/j.o.y_decor/']
-              for u in pages:
+              pages = [('https://www.instagram.com/j.o.y_decor/', True), ('https://www.threads.com/@j.o.y_decor', True), ('https://www.threads.net/@j.o.y_decor', True), ('https://www.picuki.com/profile/j.o.y_decor', False), ('https://imginn.com/j.o.y_decor/', False), ('https://dumpor.io/v/j.o.y_decor', False), ('https://storiesig.info/en/instagram/j.o.y_decor', False), ('https://instanavigation.com/user-profile/j.o.y_decor', False), ('https://web.archive.org/web/2026/https://www.instagram.com/j.o.y_decor/', True)]
+              for u, official in pages:
                   try:
-                      found = extract(get(u).decode('utf-8', 'ignore'))
+                      found = extract(get(u).decode('utf-8', 'ignore'), official)
                       print(u, 'kandidaten:', len(found))
                       urls.extend(found[:5])
                   except Exception as e:
                       print(u, 'mislukt', e)
               try:
-                  q = urllib.parse.quote('j.o.y_decor instagram logo')
+                  q = urllib.parse.quote('j.o.y_decor instagram')
                   text = get('https://www.bing.com/images/search?q=' + q).decode('utf-8', 'ignore')
                   for m in re.finditer(r'murl&quot;:&quot;(.*?)&quot;', text):
                       u = html.unescape(m.group(1))
-                      if 'cdninstagram' in u or 'fbcdn' in u:
+                      if 'cdninstagram' in u and '-19/' in u:
                           urls.append(u)
-                  print('bing kandidaten toegevoegd')
+                  print('bing gecontroleerd')
               except Exception as e:
                   print('bing mislukt', e)
               seen = []
@@ -60,14 +65,21 @@ jobs:
                   if u and u not in seen:
                       seen.append(u)
               return seen
+          def looks_like_logo(cand):
+              small = cand.resize((50, 50))
+              px = list(small.getdata())
+              light = sum(1 for r, g, b in px if r > 200 and g > 190 and b > 170) / len(px)
+              red = sum(1 for r, g, b in px if r > 170 and g < 110 and b < 110) / len(px)
+              print('licht aandeel', round(light, 2), 'rood aandeel', round(red, 2))
+              return light > 0.35 and red < 0.05
           img = None
           for attempt in range(2):
               for url in candidates():
                   for variant in [re.sub(r's\d+x\d+', 's1080x1080', url), url]:
                       try:
                           cand = Image.open(io.BytesIO(get(variant))).convert('RGB')
-                          print('kandidaat', cand.size, variant.split('/')[2])
-                          if min(cand.size) >= 100 and abs(cand.size[0] - cand.size[1]) <= cand.size[0] * 0.05:
+                          print('kandidaat', cand.size, variant.split('/')[2], variant.split('?')[0].split('/')[-1])
+                          if min(cand.size) >= 100 and abs(cand.size[0] - cand.size[1]) <= cand.size[0] * 0.05 and looks_like_logo(cand):
                               img = cand
                               break
                       except Exception as e:
