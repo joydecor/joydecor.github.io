@@ -11,87 +11,31 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 <<'PY'
-          import re, html, json, io, time, urllib.request, urllib.parse
+          import re, io, urllib.request
           from PIL import Image
-          UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'nl-BE,nl;q=0.9'}
-          def get(url, headers=None):
-              h = dict(UA)
-              if headers:
-                  h.update(headers)
-              return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30).read()
-          def extract(text, official):
-              t = text.replace(chr(92) + '/', '/').replace(chr(92) + 'u0026', '&')
-              found = []
-              pats = [r'"profile_pic_url_hd"\s*:\s*"([^"]+)"', r'"profile_pic_url"\s*:\s*"([^"]+)"', r'"profilePicUrl"\s*:\s*"([^"]+)"']
-              if official:
-                  pats = [r'property="og:image" content="([^"]+)"', r'content="([^"]+)" property="og:image"'] + pats
-              for pat in pats:
-                  for m in re.finditer(pat, t):
-                      found.append(html.unescape(m.group(1)))
-              for m in re.finditer(r'https://scontent[^\s"<>]+?\.jpg[^\s"<>]*', t):
-                  u = html.unescape(m.group(0))
-                  if '-19/' in u or 'profile_pic' in u:
-                      found.append(u)
-              return found
-          def candidates():
-              urls = []
-              for api in ['https://i.instagram.com/api/v1/users/web_profile_info/?username=j.o.y_decor', 'https://www.instagram.com/api/v1/users/web_profile_info/?username=j.o.y_decor']:
-                  try:
-                      data = get(api, {'x-ig-app-id': '936619743392459'})
-                      urls.append(json.loads(data)['data']['user']['profile_pic_url_hd'])
-                      print('bron ok: api')
-                  except Exception as e:
-                      print('api mislukt', e)
-              pages = [('https://www.instagram.com/j.o.y_decor/', True), ('https://www.threads.com/@j.o.y_decor', True), ('https://www.threads.net/@j.o.y_decor', True), ('https://www.picuki.com/profile/j.o.y_decor', False), ('https://imginn.com/j.o.y_decor/', False), ('https://dumpor.io/v/j.o.y_decor', False), ('https://storiesig.info/en/instagram/j.o.y_decor', False), ('https://instanavigation.com/user-profile/j.o.y_decor', False), ('https://web.archive.org/web/2026/https://www.instagram.com/j.o.y_decor/', True)]
-              for u, official in pages:
-                  try:
-                      found = extract(get(u).decode('utf-8', 'ignore'), official)
-                      print(u, 'kandidaten:', len(found))
-                      urls.extend(found[:5])
-                  except Exception as e:
-                      print(u, 'mislukt', e)
-              try:
-                  q = urllib.parse.quote('j.o.y_decor instagram')
-                  text = get('https://www.bing.com/images/search?q=' + q).decode('utf-8', 'ignore')
-                  for m in re.finditer(r'murl&quot;:&quot;(.*?)&quot;', text):
-                      u = html.unescape(m.group(1))
-                      if 'cdninstagram' in u and '-19/' in u:
-                          urls.append(u)
-                  print('bing gecontroleerd')
-              except Exception as e:
-                  print('bing mislukt', e)
-              seen = []
-              for u in urls:
-                  if u and u not in seen:
-                      seen.append(u)
-              return seen
-          def looks_like_logo(cand):
-              small = cand.resize((50, 50))
-              px = list(small.getdata())
-              light = sum(1 for r, g, b in px if r > 200 and g > 190 and b > 170) / len(px)
-              red = sum(1 for r, g, b in px if r > 170 and g < 110 and b < 110) / len(px)
-              print('licht aandeel', round(light, 2), 'rood aandeel', round(red, 2))
-              return light > 0.35 and red < 0.05
+          UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
+          def get(url):
+              return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
+          DIRECT = 'https://scontent-lhr6-1.cdninstagram.com/v/t51.82787-19/720277425_17893189812494087_844367339167645930_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ig_cache_key=GLGP7ioHH6zmwpE-AOqABw_fy7cLbmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=pjORHKyktn8Q7kNvwGAzsGd&_nc_oc=AdqicI08It32rJBZW-eoCmbTRrOLvb9AEqistzMzqkS-Th9ElS4ze0Z8MJhieMwG99VUNPpXwrLW5YfGb__hyw6u&_nc_zt=24&_nc_ht=scontent-lhr6-1.cdninstagram.com&_nc_gid=m9MIcpyvUnZPDYXmDshvoQ&_nc_ss=7b7a8&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQWgN-HHWbpHtKaow84oREpzMdxCpbR9FsLgJL__mwB3dQ&oe=6B2D867B'
           img = None
-          for attempt in range(2):
-              for url in candidates():
-                  for variant in [re.sub(r's\d+x\d+', 's1080x1080', url), url]:
-                      try:
-                          cand = Image.open(io.BytesIO(get(variant))).convert('RGB')
-                          print('kandidaat', cand.size, variant.split('/')[2], variant.split('?')[0].split('/')[-1])
-                          if min(cand.size) >= 100 and abs(cand.size[0] - cand.size[1]) <= cand.size[0] * 0.05 and looks_like_logo(cand):
-                              img = cand
-                              break
-                      except Exception as e:
-                          print('download mislukt', e)
-                  if img:
+          for variant in [DIRECT.replace('s150x150', 's1080x1080'), DIRECT.replace('s150x150', 's720x720'), DIRECT]:
+              try:
+                  cand = Image.open(io.BytesIO(get(variant))).convert('RGB')
+                  print('kandidaat', cand.size)
+                  if min(cand.size) >= 100:
+                      img = cand
                       break
-              if img:
-                  break
-              time.sleep(15)
+              except Exception as e:
+                  print('download mislukt', e)
           if img is None:
               raise SystemExit('Geen logo kunnen ophalen')
-          print('origineel formaat', img.size)
+          small = img.resize((50, 50))
+          px = list(small.getdata())
+          light = sum(1 for r, g, b in px if r > 200 and g > 190 and b > 170) / len(px)
+          red = sum(1 for r, g, b in px if r > 170 and g < 110 and b < 110) / len(px)
+          print('licht', round(light, 2), 'rood', round(red, 2), 'formaat', img.size)
+          if light <= 0.35 or red >= 0.05:
+              raise SystemExit('Afbeelding lijkt niet het Joy Decor-logo')
           w, h = img.size
           s = min(w, h)
           img = img.crop(((w-s)//2, (h-s)//2, (w+s)//2, (h+s)//2))
@@ -125,5 +69,6 @@ jobs:
           git config user.name "joydecor"
           git config user.email "joydecor8@gmail.com"
           git add favicon.ico favicon-48x48.png favicon-192x192.png favicon-512x512.png apple-touch-icon.png logo.png index.html privacyverklaring.html
+          git rm -q .github/workflows/favicon-fix.yml
           git commit -m "Favicon en logo herstellen voor Google"
           git push
