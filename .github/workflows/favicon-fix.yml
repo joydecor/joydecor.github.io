@@ -19,40 +19,55 @@ jobs:
               if headers:
                   h.update(headers)
               return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30).read()
-          def og(page):
-              m = re.search(r'property="og:image" content="([^"]+)"', page) or re.search(r'content="([^"]+)" property="og:image"', page)
-              return html.unescape(m.group(1)) if m else None
+          def extract(text):
+              t = text.replace(chr(92) + '/', '/').replace(chr(92) + 'u0026', '&')
+              found = []
+              for pat in [r'property="og:image" content="([^"]+)"', r'content="([^"]+)" property="og:image"', r'"profile_pic_url_hd"\s*:\s*"([^"]+)"', r'"profile_pic_url"\s*:\s*"([^"]+)"', r'"profilePicUrl"\s*:\s*"([^"]+)"']:
+                  for m in re.finditer(pat, t):
+                      found.append(html.unescape(m.group(1)))
+              for m in re.finditer(r'https://scontent[^\s"<>]+?\.jpg[^\s"<>]*', t):
+                  found.append(html.unescape(m.group(0)))
+              return found
           def candidates():
               urls = []
-              try:
-                  data = get('https://i.instagram.com/api/v1/users/web_profile_info/?username=j.o.y_decor', {'x-ig-app-id': '936619743392459'})
-                  urls.append(json.loads(data)['data']['user']['profile_pic_url_hd'])
-                  print('bron ok: web_profile_info')
-              except Exception as e:
-                  print('web_profile_info mislukt', e)
-              for u in ['https://www.instagram.com/j.o.y_decor/', 'https://www.instagram.com/j.o.y_decor/embed/']:
+              for api in ['https://i.instagram.com/api/v1/users/web_profile_info/?username=j.o.y_decor', 'https://www.instagram.com/api/v1/users/web_profile_info/?username=j.o.y_decor']:
                   try:
-                      found = og(get(u).decode('utf-8', 'ignore'))
-                      if found:
-                          urls.append(found)
-                          print('bron ok:', u)
+                      data = get(api, {'x-ig-app-id': '936619743392459'})
+                      urls.append(json.loads(data)['data']['user']['profile_pic_url_hd'])
+                      print('bron ok: api')
+                  except Exception as e:
+                      print('api mislukt', e)
+              pages = ['https://www.instagram.com/j.o.y_decor/', 'https://www.threads.com/@j.o.y_decor', 'https://www.threads.net/@j.o.y_decor', 'https://www.picuki.com/profile/j.o.y_decor', 'https://imginn.com/j.o.y_decor/', 'https://dumpor.io/v/j.o.y_decor', 'https://www.tiktok.com/@j.o.y_decor', 'https://web.archive.org/web/2026/https://www.instagram.com/j.o.y_decor/']
+              for u in pages:
+                  try:
+                      found = extract(get(u).decode('utf-8', 'ignore'))
+                      print(u, 'kandidaten:', len(found))
+                      urls.extend(found[:5])
                   except Exception as e:
                       print(u, 'mislukt', e)
               try:
-                  data = get('https://api.instagram.com/oembed/?url=' + urllib.parse.quote('https://www.instagram.com/j.o.y_decor/'))
-                  urls.append(json.loads(data)['thumbnail_url'])
-                  print('bron ok: oembed')
+                  q = urllib.parse.quote('j.o.y_decor instagram logo')
+                  text = get('https://www.bing.com/images/search?q=' + q).decode('utf-8', 'ignore')
+                  for m in re.finditer(r'murl&quot;:&quot;(.*?)&quot;', text):
+                      u = html.unescape(m.group(1))
+                      if 'cdninstagram' in u or 'fbcdn' in u:
+                          urls.append(u)
+                  print('bing kandidaten toegevoegd')
               except Exception as e:
-                  print('oembed mislukt', e)
-              return urls
+                  print('bing mislukt', e)
+              seen = []
+              for u in urls:
+                  if u and u not in seen:
+                      seen.append(u)
+              return seen
           img = None
-          for attempt in range(3):
+          for attempt in range(2):
               for url in candidates():
                   for variant in [re.sub(r's\d+x\d+', 's1080x1080', url), url]:
                       try:
                           cand = Image.open(io.BytesIO(get(variant))).convert('RGB')
                           print('kandidaat', cand.size, variant.split('/')[2])
-                          if min(cand.size) >= 100:
+                          if min(cand.size) >= 100 and abs(cand.size[0] - cand.size[1]) <= cand.size[0] * 0.05:
                               img = cand
                               break
                       except Exception as e:
@@ -61,16 +76,7 @@ jobs:
                       break
               if img:
                   break
-              print('poging', attempt + 1, 'zonder resultaat, even wachten')
-              time.sleep(20)
-          if img is None:
-              try:
-                  cand = Image.open(io.BytesIO(get('https://unavatar.io/instagram/j.o.y_decor?fallback=false'))).convert('RGB')
-                  print('unavatar kandidaat', cand.size)
-                  if min(cand.size) >= 100:
-                      img = cand
-              except Exception as e:
-                  print('unavatar mislukt', e)
+              time.sleep(15)
           if img is None:
               raise SystemExit('Geen logo kunnen ophalen')
           print('origineel formaat', img.size)
