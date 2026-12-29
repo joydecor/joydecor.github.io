@@ -11,22 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Samenvatting niet terugzetten
+      - name: Totaal live herstellen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          guard = "if(/^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) ·/.test(el.textContent.trim()))return;if(/^(€[\\d.,]+|[\\d.,]+\\s*€)$/.test(el.textContent.trim()))return;"
-          if True:
-              s = s.replace("if(el.closest('.joy-lang'))return;", "if(el.closest('.joy-lang'))return;" + guard, 1)
-              print('element-guard toegevoegd')
-          ng = "nodes().forEach(function(n){if(n.parentElement&&/^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) ·/.test(n.parentElement.textContent.trim()))return;if(n.parentElement&&/^(€[\\d.,]+|[\\d.,]+\\s*€)$/.test(n.parentElement.textContent.trim()))return;"
-          if 'n.parentElement&&/^(Decoratie' not in s:
-              s = s.replace('nodes().forEach(function(n){', ng, 1)
-              print('node-guard toegevoegd')
+          oud = "kaart.forEach(function(el,i){var v=geld(vals[i],lang);if(el.textContent.trim()!==v)el.textContent=v;});}"
+          nieuw = oud + "var tot=[].slice.call(document.querySelectorAll('span,div,p,strong,em')).filter(function(el){return /^(€[\\d.,]+|[\\d.,]+\\s*€)$/.test(el.textContent.trim());});if(tot.length){var tel2=tot[tot.length-1];var tv=geld(totaal,lang);if(tel2.textContent.trim()!==tv)tel2.textContent=tv;}"
+          if 'var tot=' not in s:
+              assert oud in s
+              s = s.replace(oud, nieuw, 1)
+              print('totaal-fix toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=18" defer></script>'
+          tag = '<script src="/vertaling.js?v=19" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
