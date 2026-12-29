@@ -1,4 +1,4 @@
-name: Formulier en privacy herstellen
+name: FR EN formulier direct
 on:
   workflow_dispatch:
   push:
@@ -11,38 +11,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Puur origineel script en privacy-links
+      - name: Directe verzending FR EN
         run: |
           python3 - <<'PY'
-          import pathlib, re
+          import pathlib
           root=pathlib.Path('.')
-          nl=(root/'index.html').read_text(encoding='utf-8')
-          scripts=[s for s in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>',nl,flags=re.S) if 'joydecor-taal-keuze' not in s]
-          for code in ['fr','en']:
-              p=root/code/'index.html'; html=p.read_text(encoding='utf-8')
-              huidige=[s for s in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>',html,flags=re.S) if 'joydecor-taal-keuze' not in s]
-              for oud,nieuw in zip(huidige,scripts):
-                  html=html.replace(oud,nieuw,1)
-              p.write_text(html,encoding='utf-8')
-              print(code,'puur script terug')
-          doelen={'index.html':'/privacyverklaring.html','privacyverklaring.html':'/privacyverklaring.html','fr/index.html':'/fr/privacyverklaring.html','fr/privacyverklaring.html':'/fr/privacyverklaring.html','en/index.html':'/en/privacyverklaring.html','en/privacyverklaring.html':'/en/privacyverklaring.html'}
-          for naam,doel in doelen.items():
-              p=root/naam; html=p.read_text(encoding='utf-8')
-              html=re.sub(r'href="[^"]*(?:privacyverklaring|politique de confidentialité|privacy policy)[^"]*"','href="'+doel+'"',html,flags=re.I)
-              html=html.replace('/taal.js?v=2','/taal.js?v=3')
-              p.write_text(html,encoding='utf-8')
-              print(naam,'privacy ->',doel)
           t=(root/'taal.js').read_text(encoding='utf-8')
-          if 'joyMeldingFix' not in t:
+          if 'joyFormDirect' not in t:
               t += r'''
-          ;(function joyMeldingFix(){var lang=location.pathname.indexOf('/fr')===0?'fr':location.pathname.indexOf('/en')===0?'en':'nl';if(lang==='nl')return;var map=lang==='fr'?[['Bedankt voor je aanvraag','Merci pour votre demande'],['Je aanvraag is goed verzonden','Votre demande a bien été envoyée'],['Vul nog in:','Veuillez indiquer :'],['Ga akkoord met de privacyverklaring','Veuillez accepter la politique de confidentialité'],['Kopieer aanvraag','Copier la demande'],['Gekopieerd','Copiée']]:[['Bedankt voor je aanvraag','Thank you for your enquiry'],['Je aanvraag is goed verzonden','Your enquiry has been sent successfully'],['Vul nog in:','Please fill in:'],['Ga akkoord met de privacyverklaring','Please accept the privacy policy'],['Kopieer aanvraag','Copy enquiry'],['Gekopieerd','Copied']];function fix(node){if(node.nodeType===3){var v=node.nodeValue;map.forEach(function(x){if(v.indexOf(x[0])>=0)v=v.split(x[0]).join(x[1]);});if(v!==node.nodeValue)node.nodeValue=v;}else if(node.childNodes){[].slice.call(node.childNodes).forEach(fix);}}new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fix(m.target);m.addedNodes.forEach(fix);});}).observe(document.body,{childList:true,subtree:true,characterData:true});})();
+          ;(function joyFormDirect(){var lang=location.pathname.indexOf('/fr')===0?'fr':location.pathname.indexOf('/en')===0?'en':'nl';if(lang==='nl')return;document.addEventListener('submit',function(e){var form=e.target;if(!form||form.tagName!=='FORM')return;e.preventDefault();e.stopImmediatePropagation();var data=new FormData(form);var naam='';form.querySelectorAll('input,select,textarea').forEach(function(el){if(el.name&&el.value&&!data.get(el.name))data.set(el.name,el.value);if(el.type==='text'&&el.value&&!naam)naam=el.value;});data.set('taal',lang.toUpperCase());if(!data.get('subject'))data.set('subject','Boekingsaanvraag Joy Decor - '+(naam||lang.toUpperCase()));var actie=form.getAttribute('action')||'https://api.web3forms.com/submit';fetch(actie,{method:'POST',body:data,headers:{'Accept':'application/json'}}).then(function(r){return r.json().catch(function(){return {success:r.ok};});}).then(function(res){if(res&&res.success===false)throw new Error('mislukt');var kop=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /Bedankt|Merci|Thank you/.test(h.textContent);})[0];if(kop){kop.textContent=lang==='fr'?'Merci pour votre demande \uD83E\uDD0E':'Thank you for your enquiry \uD83E\uDD0E';var box=kop.parentElement;if(box){box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'center'});}}form.reset();}).catch(function(){alert(lang==='fr'?"L'envoi a échoué. Veuillez réessayer.":'Sending failed. Please try again.');});},true);})();
           '''
           (root/'taal.js').write_text(t,encoding='utf-8')
+          for naam in ['index.html','privacyverklaring.html','fr/index.html','fr/privacyverklaring.html','en/index.html','en/privacyverklaring.html']:
+              p=root/naam; html=p.read_text(encoding='utf-8').replace('/taal.js?v=3','/taal.js?v=4')
+              p.write_text(html,encoding='utf-8')
+          print('direct formulier toegevoegd')
           PY
       - name: Committen
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
           git add index.html privacyverklaring.html fr en taal.js
-          git diff --cached --quiet || git commit -m "Formulier en privacy-links herstellen"
+          git diff --cached --quiet || git commit -m "FR EN formulier direct verzenden"
           git push
