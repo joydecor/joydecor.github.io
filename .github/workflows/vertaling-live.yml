@@ -11,20 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Groot totaal alleen in kaart
+      - name: Richtprijs-kaart niet terugzetten
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          oud = "var groot=[].slice.call(document.querySelectorAll('span,div,p,strong,em'))"
-          nieuw = "var kop0=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /richtprijs|estimation|guide price/i.test(h.textContent);})[0];var kaart0=kop0;while(kaart0&&!/Totaal|Total/.test(kaart0.textContent))kaart0=kaart0.parentElement;var groot=kaart0?[].slice.call(kaart0.querySelectorAll('span,div,p,strong,em')):[]"
-          if 'var kop0=' not in s:
-              assert oud in s
-              s = s.replace(oud, nieuw, 1)
-              print('groot-in-kaart toegevoegd')
+          s, n = re.subn(r'var kop0=.*?\}setInterval\(zet,200\)', '}setInterval(zet,200)', s, flags=re.S)
+          print('totaalcode verwijderd:', n)
+          if 'kaart-guard' not in s:
+              s = s.replace("if(el.closest('.joy-lang'))return;", "if(el.closest('.joy-lang'))return;/*kaart-guard*/var a=el;while(a){if(a.querySelector&&a.querySelector('h3')&&/richtprijs|estimation|guide price/i.test(a.querySelector('h3').textContent))return;a=a.parentElement;}", 1)
+              s = s.replace('nodes().forEach(function(n){', "nodes().forEach(function(n){var a=n.parentElement;while(a){if(a.querySelector&&a.querySelector('h3')&&/richtprijs|estimation|guide price/i.test(a.querySelector('h3').textContent))return;a=a.parentElement;}", 1)
+              print('kaart-guards toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=31" defer></script>'
+          tag = '<script src="/vertaling.js?v=32" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
