@@ -11,18 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Totaal in kaart herstellen
+      - name: Getallen niet terugzetten
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('kop.parentElement.querySelectorAll', "(function(){var k=kop;while(k&&!/Totaal|Total/.test(k.textContent))k=k.parentElement;return k||kop;})().querySelectorAll")
-          s = s.replace(r"/^[\d]+([.,][\d]+)?$/", r"/^(€[\d.,]+|[\d.,]+\s*€|[\d]+([.,][\d]+)?)$/")
-          s = s.replace("nums[nums.length-1].textContent=geld(tot,lang).replace('€','').trim();", "var ne=nums[nums.length-1];ne.textContent=ne.textContent.indexOf('€')>=0?geld(tot,lang):geld(tot,lang).replace('€','').trim();")
+          if 'nodeValue.trim()))return' not in s:
+              s = s.replace('nodes().forEach(function(n){', 'nodes().forEach(function(n){if(/^\\d+([.,]\\d+)?$/.test(n.nodeValue.trim()))return;', 1)
+              print('getal-guard toegevoegd')
           p.write_text(s, encoding='utf-8')
-          print('totaal-kaart hersteld')
-          tag = '<script src="/vertaling.js?v=24" defer></script>'
+          tag = '<script src="/vertaling.js?v=25" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
