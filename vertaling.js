@@ -102,9 +102,4 @@ function zet(){
  else if(lang==='en')labels=['Decoration · '+(w[0]===1?'1 decorated table':w[0]+' tables'),'Hire · '+(w[1]===1?'1 table for hire':w[1]+' tables')+', '+(w[2]===1?'1 chair for hire':w[2]+' chairs'),km>25?'Delivery · '+km+' km × 2 × €0.40':'Delivery · '+km+' km (free up to 25 km)'];
  else labels=['Decoratie · '+w[0]+(w[0]===1?' tafel':' tafels'),'Huur · '+w[1]+(w[1]===1?' tafel':' tafels')+', '+w[2]+(w[2]===1?' stoel':' stoelen'),km>25?'Vervoer · '+km+' km × 2 × €0,40':'Vervoer · '+km+' km (gratis tot en met 25 km)'];
  [].slice.call(document.querySelectorAll('span,div,p,li,td,strong,em')).forEach(function(el){var t=el.textContent.trim();if(t.indexOf('€')<0&&t.length<70&&/^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) ·/.test(t)){var i=/^(Decoratie|Décoration|Decoration)/.test(t)?0:/^(Huur|Location|Hire)/.test(t)?1:2;if(el.textContent!==labels[i])el.textContent=labels[i];}});
- var decor=w[0]*35,huur=w[1]*15+w[2]*1.5,vervoer=km>25?km*2*0.4:0,totaal=decor+huur+vervoer;
- var bedragen=[].slice.call(document.querySelectorAll('span,div,p,li,td,strong,em')).filter(function(el){return el.children.length===0&&/^(€[\d.,]+|[\d.,]+\s*€)$/.test(el.textContent.trim());});
- var kaart=bedragen.slice(km>25?-4:-3);
- if(kaart.length>=3){var vals=kaart.length===4?[decor,huur,vervoer,totaal]:[decor,huur,totaal];kaart.forEach(function(el,i){var v=geld(vals[i],lang);if(el.textContent.trim()!==v)el.textContent=v;});}var kop=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /richtprijs|estimation|guide price/i.test(h.textContent);})[0];var tot=kop?[].slice.call(kop.parentElement.querySelectorAll('span,div,p,strong,em')):[].filter(function(el){return /^(€[\d.,]+|[\d.,]+\s*€)$/.test(el.textContent.trim());});if(tot.length>=2){var tv=geld(totaal,lang);tot[tot.length-2].textContent=lang==='nl'?'Totaal':'Total';tot[tot.length-1].textContent=tv;}
-}
-setInterval(zet,200);zet();})();
+ }setInterval(zet,200);zet();})();
