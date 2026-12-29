@@ -11,18 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Samenvatting en pill-uitlijning herstellen
+      - name: Samenvatting live herstellen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('top:16px;right:64px', 'top:29px;right:60px')
-          s = re.sub(r"return t===.*?t==='\+';", "return t==='+';", s, count=1)
-          s = s.replace('if(i%2===0)uniek.push(v)', 'uniek.push(v)')
+          s = s.replace('el.children.length===0&&', '')
+          s = s.replace('span,div,p,li,td', 'span')
           p.write_text(s, encoding='utf-8')
-          print('samenvatting en uitlijning hersteld')
-          tag = '<script src="/vertaling.js?v=14" defer></script>'
+          print('samenvatting hersteld')
+          tag = '<script src="/vertaling.js?v=15" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
