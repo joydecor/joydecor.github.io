@@ -11,18 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Richtprijs-kaart compleet live
+      - name: Kaart-container zoeken
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          code = '''var kop=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /richtprijs|estimation|guide price/i.test(h.textContent);})[0];if(kop){kop.textContent=lang==='fr'?'Votre estimation':lang==='en'?'Your guide price':'Jouw richtprijs';var kaart=kop.parentElement;var groot=[].slice.call(kaart.querySelectorAll('span,div,p,strong,em')).filter(function(el){return /^(€[\\d.,]+|[\\d.,]+\\s*€)$/.test(el.textContent.trim())&&parseFloat(getComputedStyle(el).fontSize)>16;});if(groot.length){var tot=w[0]*35+w[1]*15+w[2]*1.5+(km>25?km*2*0.4:0);groot[groot.length-1].textContent=geld(tot,lang);}[].slice.call(kaart.querySelectorAll('span,div,p,strong,em')).forEach(function(el){var t=el.textContent.trim();if(t==='Totaal'||t==='Total')el.textContent=lang==='nl'?'Totaal':'Total';if(/^(Richtprijs op basis|Votre estimation est|This guide price)/.test(t))el.textContent=lang==='fr'?"Votre estimation est basée sur notre grille tarifaire. Les options comme les verres à thé et les tasses à café seront discutées ensemble lors de votre demande.":lang==='en'?'This guide price is based on our price list. Extras such as tea glasses and coffee mugs will be discussed together with your enquiry.':"Richtprijs op basis van onze prijslijst. Extra's zoals theeglazen en koffiemokken bespreken we samen bij je aanvraag.";});}'''
-          if 'var kop=' not in s:
-              s = s.replace('}setInterval(zet,200)', code + '}setInterval(zet,200)', 1)
-              print('kaart-compleet toegevoegd')
+          s = s.replace('var kaart=kop.parentElement;', 'var kaart=kop;while(kaart&&!/Totaal|Total/.test(kaart.textContent))kaart=kaart.parentElement;if(!kaart)kaart=kop.parentElement;')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=33" defer></script>'
+          tag = '<script src="/vertaling.js?v=34" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
