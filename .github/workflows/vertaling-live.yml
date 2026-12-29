@@ -1,4 +1,4 @@
-name: FR EN formulier direct
+name: Formulier FR EN herstellen
 on:
   workflow_dispatch:
   push:
@@ -11,26 +11,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Directe verzending FR EN
+      - name: Originele verzending terug
         run: |
           python3 - <<'PY'
-          import pathlib
+          import pathlib, re
           root=pathlib.Path('.')
           t=(root/'taal.js').read_text(encoding='utf-8')
-          if 'joyFormDirect' not in t:
-              t += r'''
-          ;(function joyFormDirect(){var lang=location.pathname.indexOf('/fr')===0?'fr':location.pathname.indexOf('/en')===0?'en':'nl';if(lang==='nl')return;document.addEventListener('submit',function(e){var form=e.target;if(!form||form.tagName!=='FORM')return;e.preventDefault();e.stopImmediatePropagation();var data=new FormData(form);var naam='';form.querySelectorAll('input,select,textarea').forEach(function(el){if(el.name&&el.value&&!data.get(el.name))data.set(el.name,el.value);if(el.type==='text'&&el.value&&!naam)naam=el.value;});data.set('taal',lang.toUpperCase());if(!data.get('subject'))data.set('subject','Boekingsaanvraag Joy Decor - '+(naam||lang.toUpperCase()));var actie=form.getAttribute('action')||'https://api.web3forms.com/submit';fetch(actie,{method:'POST',body:data,headers:{'Accept':'application/json'}}).then(function(r){return r.json().catch(function(){return {success:r.ok};});}).then(function(res){if(res&&res.success===false)throw new Error('mislukt');var kop=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /Bedankt|Merci|Thank you/.test(h.textContent);})[0];if(kop){kop.textContent=lang==='fr'?'Merci pour votre demande \uD83E\uDD0E':'Thank you for your enquiry \uD83E\uDD0E';var box=kop.parentElement;if(box){box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'center'});}}form.reset();}).catch(function(){alert(lang==='fr'?"L'envoi a échoué. Veuillez réessayer.":'Sending failed. Please try again.');});},true);})();
-          '''
+          t=re.sub(r";\(function joyFormDirect\(\).*?\}\)\(\);",'',t,flags=re.S)
           (root/'taal.js').write_text(t,encoding='utf-8')
+          print('directe verzending verwijderd', 'joyFormDirect' not in t)
           for naam in ['index.html','privacyverklaring.html','fr/index.html','fr/privacyverklaring.html','en/index.html','en/privacyverklaring.html']:
-              p=root/naam; html=p.read_text(encoding='utf-8').replace('/taal.js?v=3','/taal.js?v=4')
-              p.write_text(html,encoding='utf-8')
-          print('direct formulier toegevoegd')
+              p=root/naam; p.write_text(p.read_text(encoding='utf-8').replace('/taal.js?v=4','/taal.js?v=5'),encoding='utf-8')
           PY
       - name: Committen
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
           git add index.html privacyverklaring.html fr en taal.js
-          git diff --cached --quiet || git commit -m "FR EN formulier direct verzenden"
+          git diff --cached --quiet || git commit -m "Originele formulierverzending terug"
           git push
