@@ -11,20 +11,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Slider direct bijwerken
+      - name: Hele prijsberekening direct
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
+          # Zware achtergrondcontroles veel minder vaak; directe updates nemen het over
+          s = s.replace('setInterval(zet,500)', 'setInterval(zet,5000)')
+          s = s.replace('setInterval(zet,300)', 'setInterval(zet,5000)')
+          s = s.replace('setInterval(lijn,400)', 'setInterval(lijn,2000)')
+          s = s.replace('setInterval(fix,600)', 'setInterval(fix,2000)')
           code = r'''
-          ;(function joySliderDirect(){var slider=document.querySelector('input[type=range]');if(!slider)return;var labelEl=null,amtEl=null,totalEl=null,countEls=[];function vind(){var leaves=[].slice.call(document.querySelectorAll('*')).filter(function(el){return el.children.length===0;});labelEl=leaves.filter(function(el){return /^(Vervoer|Transport|Delivery) \u00b7/.test(el.textContent.trim());})[0]||null;if(labelEl){var i=leaves.indexOf(labelEl);for(var j=i+1;j<Math.min(i+4,leaves.length);j++){var t=leaves[j].textContent.trim();if(t===''||/^(Gratis|Gratuit|Free)$/.test(t)||/\u20ac/.test(t)){amtEl=leaves[j];break;}}}var totLabel=leaves.filter(function(el){return /^(Totaal|Total)$/.test(el.textContent.trim());})[0];if(totLabel){var k=leaves.indexOf(totLabel);for(var m=k+1;m<Math.min(k+4,leaves.length);m++){if(/\u20ac/.test(leaves[m].textContent)){totalEl=leaves[m];break;}}}countEls=[].slice.call(document.querySelectorAll('button')).filter(function(b){return b.textContent.trim()==='+';}).slice(0,3).map(function(b){return b.previousElementSibling;});}function geld(v,lang){var raw=String(Math.round(v*100)/100);return lang==='fr'?raw.replace('.',',')+' \u20ac':lang==='en'?'\u20ac'+raw:'\u20ac'+raw.replace('.',',');}var bezig=false;function update(){if(bezig)return;bezig=true;requestAnimationFrame(function(){bezig=false;try{if(!labelEl||!document.contains(labelEl))vind();var km=parseFloat(slider.value)||0;var lang=(document.documentElement.lang||'nl').slice(0,2);var vervoer=km>25?km*0.8:0;var label=km<=25?(lang==='fr'?'Transport \u00b7 '+km+' km (gratuit jusqu\u2019\u00e0 25 km)':lang==='en'?'Delivery \u00b7 '+km+' km (free up to 25 km)':'Vervoer \u00b7 '+km+' km (gratis tot en met 25 km)'):(lang==='fr'?'Transport \u00b7 '+km+' km \u00d7 2 \u00d7 0,40 \u20ac':lang==='en'?'Delivery \u00b7 '+km+' km \u00d7 2 \u00d7 \u20ac0.40':'Vervoer \u00b7 '+km+' km \u00d7 2 \u00d7 \u20ac0,40');if(labelEl&&labelEl.textContent!==label)labelEl.textContent=label;var bedrag=km<=25?(lang==='fr'?'Gratuit':lang==='en'?'Free':'Gratis'):geld(vervoer,lang);if(amtEl&&amtEl.textContent!==bedrag)amtEl.textContent=bedrag;var n=countEls.map(function(el){return el?parseFloat(el.textContent)||0:0;});var totaal=(n[0]||0)*35+(n[1]||0)*15+(n[2]||0)*1.5+vervoer;var totTekst=geld(totaal,lang);if(totalEl&&totalEl.textContent!==totTekst)totalEl.textContent=totTekst;}catch(e){}});}slider.addEventListener('input',update);slider.addEventListener('change',update);document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button'))setTimeout(update,0);});vind();update();})();
+          ;(function joyCalcDirect(){var decorEl=null,decorAmt=null,huurEl=null,huurAmt=null,countEls=[];function vind(){var leaves=[].slice.call(document.querySelectorAll('*')).filter(function(el){return el.children.length===0;});function zoek(re){var el=leaves.filter(function(x){return re.test(x.textContent.trim());})[0]||null;var amt=null;if(el){var i=leaves.indexOf(el);for(var j=i+1;j<Math.min(i+4,leaves.length);j++){if(/\u20ac/.test(leaves[j].textContent)){amt=leaves[j];break;}}}return [el,amt];}var d=zoek(/^(Decoratie|D\u00e9coration|Decoration) \u00b7/);decorEl=d[0];decorAmt=d[1];var h=zoek(/^(Huur|Location|Hire) \u00b7/);huurEl=h[0];huurAmt=h[1];countEls=[].slice.call(document.querySelectorAll('button')).filter(function(b){return b.textContent.trim()==='+';}).slice(0,3).map(function(b){return b.previousElementSibling;});}function geld(v,lang){var raw=String(Math.round(v*100)/100);return lang==='fr'?raw.replace('.',',')+' \u20ac':lang==='en'?'\u20ac'+raw:'\u20ac'+raw.replace('.',',');}function zet(el,t){if(el&&el.textContent!==t)el.textContent=t;}function update(){try{if(!decorEl||!document.contains(decorEl))vind();var lang=(document.documentElement.lang||'nl').slice(0,2);var n=countEls.map(function(el){return el?parseFloat(el.textContent)||0:0;});var dLabel=lang==='fr'?'D\u00e9coration \u00b7 '+n[0]+(n[0]===1?' table':' tables'):lang==='en'?'Decoration \u00b7 '+n[0]+(n[0]===1?' table':' tables'):'Decoratie \u00b7 '+n[0]+(n[0]===1?' tafel':' tafels');var hLabel=lang==='fr'?'Location \u00b7 '+n[1]+(n[1]===1?' table':' tables')+', '+n[2]+(n[2]===1?' chaise':' chaises'):lang==='en'?'Hire \u00b7 '+n[1]+(n[1]===1?' table':' tables')+', '+n[2]+(n[2]===1?' chair':' chairs'):'Huur \u00b7 '+n[1]+(n[1]===1?' tafel':' tafels')+', '+n[2]+(n[2]===1?' stoel':' stoelen');zet(decorEl,dLabel);zet(decorAmt,geld(n[0]*35,lang));zet(huurEl,hLabel);zet(huurAmt,geld(n[1]*15+n[2]*1.5,lang));}catch(e){}}document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button')){update();setTimeout(update,0);}});var slider=document.querySelector('input[type=range]');if(slider)slider.addEventListener('input',update);vind();update();})();
           '''
-          if 'joySliderDirect' not in s:
+          if 'joyCalcDirect' not in s:
               s = s + code
-              print('directe slider toegevoegd')
+              print('directe berekening toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=49" defer></script>'
+          tag = '<script src="/vertaling.js?v=50" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
@@ -36,5 +41,5 @@ jobs:
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
           git add index.html privacyverklaring.html vertaling.js
-          git diff --cached --quiet || git commit -m "Slider direct bijwerken"
+          git diff --cached --quiet || git commit -m "Prijsberekening direct bijwerken"
           git push
