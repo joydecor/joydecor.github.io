@@ -1,0 +1,36 @@
+name: Vertaling live zetten
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/vertaling-live.yml
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scriptverwijzing toevoegen aan index en privacy
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          tag = '<script src="/vertaling.js?v=1" defer></script>'
+          for name in ['index.html', 'privacyverklaring.html']:
+              p = pathlib.Path(name)
+              s = p.read_text(encoding='utf-8')
+              if 'vertaling.js' in s:
+                  print(name, 'al aanwezig')
+                  continue
+              assert '</body>' in s, name
+              s = s.replace('</body>', tag + '\n</body>', 1)
+              p.write_text(s, encoding='utf-8')
+              print(name, 'gepatcht')
+          PY
+      - name: Committen
+        run: |
+          git config user.name "joydecor"
+          git config user.email "info@joydecor.be"
+          git add index.html privacyverklaring.html
+          git diff --cached --quiet || git commit -m "Vertaling NL/FR/EN live: alleen taalknop en vertaling"
+          git push
