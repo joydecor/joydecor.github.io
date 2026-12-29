@@ -105,6 +105,6 @@ function zet(){
  var decor=w[0]*35,huur=w[1]*15+w[2]*1.5,vervoer=km>25?km*2*0.4:0,totaal=decor+huur+vervoer;
  var bedragen=[].slice.call(document.querySelectorAll('span,div,p,li,td,strong,em')).filter(function(el){return el.children.length===0&&/^(€[\d.,]+|[\d.,]+\s*€)$/.test(el.textContent.trim());});
  var kaart=bedragen.slice(km>25?-4:-3);
- if(kaart.length>=3){var vals=kaart.length===4?[decor,huur,vervoer,totaal]:[decor,huur,totaal];kaart.forEach(function(el,i){var v=geld(vals[i],lang);if(el.textContent.trim()!==v)el.textContent=v;});}var tot=[].slice.call(document.querySelectorAll('span,div,p,strong,em')).filter(function(el){return /^(€[\d.,]+|[\d.,]+\s*€)$/.test(el.textContent.trim());});if(tot.length){var tel2=tot[tot.length-1];var tv=geld(totaal,lang);if(tel2.textContent.trim()!==tv)tel2.textContent=tv;}
+ if(kaart.length>=3){var vals=kaart.length===4?[decor,huur,vervoer,totaal]:[decor,huur,totaal];kaart.forEach(function(el,i){var v=geld(vals[i],lang);if(el.textContent.trim()!==v)el.textContent=v;});}var kop=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /richtprijs|estimation|guide price/i.test(h.textContent);})[0];var tot=kop?[].slice.call(kop.parentElement.querySelectorAll('span,div,p,strong,em')):[].filter(function(el){return /^(€[\d.,]+|[\d.,]+\s*€)$/.test(el.textContent.trim());});if(tot.length){var tel2=tot[tot.length-1];var tv=geld(totaal,lang);if(tel2.textContent.trim()!==tv)tel2.textContent=tv;}
 }
 setInterval(zet,200);zet();})();
