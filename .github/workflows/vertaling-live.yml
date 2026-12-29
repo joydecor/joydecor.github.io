@@ -11,21 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Totaal bewaken
+      - name: Totaal alle elementen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          oud = "groot[0].textContent=groot[0].textContent.indexOf('€')>=0?geld(tot,lang):geld(tot,lang).replace('€','').trim();"
-          nieuw = "var gewenst=groot[0].textContent.indexOf('€')>=0?geld(tot,lang):geld(tot,lang).replace('€','').trim();groot[0].dataset.joyTot=gewenst;if(groot[0].textContent!==gewenst)groot[0].textContent=gewenst;if(!groot[0].dataset.joyObs){groot[0].dataset.joyObs='1';new MutationObserver(function(){var el=groot[0];if(el.dataset.joyTot&&el.textContent!==el.dataset.joyTot)el.textContent=el.dataset.joyTot;}).observe(groot[0],{childList:true,characterData:true,subtree:true});}"
-          if 'joyObs' not in s:
-              assert oud in s
-              s = s.replace(oud, nieuw, 1)
-              print('totaal-bewaking toegevoegd')
-          s = s.replace('setInterval(zet,200)', 'setInterval(zet,50)')
+          s = s.replace("kaart.querySelectorAll('span,div,p,strong,em')", "kaart.querySelectorAll('*')")
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=37" defer></script>'
+          tag = '<script src="/vertaling.js?v=38" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
