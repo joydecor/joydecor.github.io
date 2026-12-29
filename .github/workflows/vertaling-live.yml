@@ -11,18 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Lus stoppen
+      - name: Kaartknop en bedragen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('setInterval(zet,250)', 'setInterval(zet,500)')
-          s = s.replace('groot[0].dataset.joyTot=gewenst;', 'if(groot[0].dataset.joyTot!==gewenst)groot[0].dataset.joyTot=gewenst;')
-          s, n = re.subn(r"if\(/\^\(Richtprijs op basis\|Votre estimation est\|This guide price\)/\.test\(t\)\)el\.textContent=(.*?);(\}\);\})", r"if(/^(Richtprijs op basis|Votre estimation est|This guide price)/.test(t)){var nt=\1;if(el.textContent!==nt)el.textContent=nt;}\2", s, count=1)
-          print('notitie voorwaardelijk:', n)
+          code = "[].slice.call(kaart.querySelectorAll('button')).forEach(function(b){var bt=lang==='fr'?'UTILISER DANS MA DEMANDE':lang==='en'?'USE IN MY ENQUIRY':'GEBRUIK IN MIJN AANVRAAG';if(b.textContent.trim()!==bt)b.textContent=bt;});[].slice.call(kaart.querySelectorAll('*')).forEach(function(el){if(el.children.length===0){var t=el.textContent.trim();var m=t.match(/^€([\\d.,]+)$/);if(m&&lang==='fr')el.textContent=m[1].replace('.',',')+' €';var m2=t.match(/^([\\d.,]+)\\s*€$/);if(m2&&lang!=='fr')el.textContent='€'+m2[1].replace(',','.');}});"
+          if 'UTILISER DANS MA DEMANDE' not in s:
+              s = s.replace('}setInterval(zet,500)', code + '}setInterval(zet,500)', 1)
+              print('kaartknop toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=41" defer></script>'
+          tag = '<script src="/vertaling.js?v=42" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
