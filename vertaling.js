@@ -72,7 +72,7 @@ function apply(l){lang=l;applying=true;document.documentElement.lang=l==="nl"?"n
  try{localStorage.setItem("joydecor-taal",l);}catch(e){}
  template();applying=false;}
 function init(){
- var st=document.createElement("style");st.textContent=".joy-lang{display:inline-flex;align-items:center;gap:2px;width:132px;height:38px;padding:3px;border:1px solid rgba(255,255,255,.8);border-radius:999px;background:rgba(35,22,14,.48);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-sizing:border-box;flex:none}.joy-lang button{flex:1;height:30px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.95);font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;cursor:pointer;padding:0}.joy-lang button[aria-pressed=true]{background:linear-gradient(180deg,#c79f63,#b8894d);color:#fff}.joy-lang span{display:none}#joy-lang-m{display:none}@media(max-width:820px){.joy-lang{display:none}#joy-lang-m{display:inline-flex;position:fixed;top:22px;right:58px;width:124px;height:28px;padding:3px;z-index:9999}#joy-lang-m button{height:20px;font-size:11px}}";document.head.appendChild(st);
+ var st=document.createElement("style");st.textContent=".joy-lang{display:inline-flex;align-items:center;gap:2px;width:132px;height:38px;padding:3px;border:1px solid rgba(255,255,255,.8);border-radius:999px;background:rgba(35,22,14,.48);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-sizing:border-box;flex:none}.joy-lang button{flex:1;height:30px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.95);font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;cursor:pointer;padding:0}.joy-lang button[aria-pressed=true]{background:linear-gradient(180deg,#c79f63,#b8894d);color:#fff}.joy-lang span{display:none}#joy-lang-m{display:none}@media(max-width:820px){.joy-lang{display:none}#joy-lang-m{display:inline-flex;position:fixed;top:29px;right:60px;width:122px;height:24px;padding:3px;z-index:9999}#joy-lang-m button{height:16px;font-size:10px}}";document.head.appendChild(st);
  var sw=document.createElement("div");sw.className="joy-lang";sw.setAttribute("role","group");sw.setAttribute("aria-label","Taal / Langue / Language");
  ["nl","fr","en"].forEach(function(l,i){if(i){var s=document.createElement("span");s.textContent="|";sw.appendChild(s);}var b=document.createElement("button");b.type="button";b.dataset.lang=l;b.textContent=l.toUpperCase();b.setAttribute("aria-label",l==="nl"?"Nederlands":l==="fr"?"Français":"English");b.addEventListener("click",function(){apply(l);});sw.appendChild(b);});
  var header=document.querySelector("header");
@@ -89,4 +89,26 @@ function init(){
  new MutationObserver(function(muts){if(applying)return;var redo=false;muts.forEach(function(m){if(m.type==="characterData"){var n=m.target;if(!n.parentElement||n.parentElement.closest(".joy-lang"))return;var o=textOrig.get(n);var cur=n.nodeValue.trim();if(o!==undefined&&cur===tr(o.trim(),lang))return;if(cur&&tr(cur,lang)!==cur){textOrig.set(n,n.nodeValue);redo=true;}else if(o!==undefined&&lang!=="nl"&&cur===o.trim()){redo=true;}}else if(m.type==="attributes"){var el=m.target,at=m.attributeName,o2=attrOrig.get(el)||{};var val=el.getAttribute(at);if(o2[at]!==undefined&&val===tr(o2[at],lang))return;if(val&&tr(val,lang)!==val){o2[at]=val;attrOrig.set(el,o2);redo=true;}}else if(m.addedNodes.length){for(var i=0;i<m.addedNodes.length;i++){var an=m.addedNodes[i];if(an.nodeType===1&&an.className==="joy-lang")continue;redo=true;}}});if(redo)apply(lang);}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","alt","placeholder"]});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+;(function joySamenvatting(){
+function tel(){
+ var knoppen=[].slice.call(document.querySelectorAll('button')).filter(function(b){var t=b.textContent.trim();return t==='−'||t==='-'||t==='+';});
+ var waarden=[];
+ knoppen.forEach(function(b){var m=(b.parentElement?b.parentElement.textContent:'').match(/\d+/);if(m)waarden.push(parseInt(m[0],10));});
+ var uniek=[];waarden.forEach(function(v,i){if(i%2===0)uniek.push(v);});
+ return uniek;
+}
+function zet(){
+ var w=tel();if(w.length<3)return;
+ var slider=document.querySelector('input[type=range]');var km=slider?parseInt(slider.value,10):10;
+ var lang=(document.documentElement.lang||'nl').slice(0,2);
+ var labels;
+ if(lang==='fr')labels=['Décoration · '+w[0]+(w[0]===1?' table':' tables'),'Location · '+w[1]+(w[1]===1?' table':' tables')+', '+w[2]+(w[2]===1?' chaise':' chaises'),km>25?'Transport · '+km+' km × 2 × 0,40 €':'Transport · '+km+' km (gratuit jusqu’à 25 km)'];
+ else if(lang==='en')labels=['Decoration · '+(w[0]===1?'1 decorated table':w[0]+' tables'),'Hire · '+(w[1]===1?'1 table for hire':w[1]+' tables')+', '+(w[2]===1?'1 chair for hire':w[2]+' chairs'),km>25?'Delivery · '+km+' km × 2 × €0.40':'Delivery · '+km+' km (free up to 25 km)'];
+ else labels=['Decoratie · '+w[0]+(w[0]===1?' tafel':' tafels'),'Huur · '+w[1]+(w[1]===1?' tafel':' tafels')+', '+w[2]+(w[2]===1?' stoel':' stoelen'),km>25?'Vervoer · '+km+' km × 2 × €0,40':'Vervoer · '+km+' km (gratis tot en met 25 km)'];
+ var regels=[].slice.call(document.querySelectorAll('span,div,p,li,td')).filter(function(el){return el.children.length===0&&/^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) ·/.test(el.textContent.trim());});
+ regels.forEach(function(el){var t=el.textContent.trim();var i=/^(Decoratie|Décoration|Decoration)/.test(t)?0:/^(Huur|Location|Hire)/.test(t)?1:2;if(el.textContent!==labels[i])el.textContent=labels[i];});
+}
+setInterval(zet,200);zet();
 })();
