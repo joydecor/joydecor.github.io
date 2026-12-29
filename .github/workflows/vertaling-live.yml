@@ -11,15 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Totaal-drempel verlagen
+      - name: Groot totaal alleen in kaart
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('getComputedStyle(el).fontSize)>20', 'getComputedStyle(el).fontSize)>16')
+          oud = "var groot=[].slice.call(document.querySelectorAll('span,div,p,strong,em'))"
+          nieuw = "var kop0=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /richtprijs|estimation|guide price/i.test(h.textContent);})[0];var kaart0=kop0;while(kaart0&&!/Totaal|Total/.test(kaart0.textContent))kaart0=kaart0.parentElement;var groot=kaart0?[].slice.call(kaart0.querySelectorAll('span,div,p,strong,em')):[]"
+          if 'var kop0=' not in s:
+              assert oud in s
+              s = s.replace(oud, nieuw, 1)
+              print('groot-in-kaart toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=30" defer></script>'
+          tag = '<script src="/vertaling.js?v=31" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
