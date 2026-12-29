@@ -17,12 +17,12 @@ jobs:
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          code = "[].slice.call(kaart.querySelectorAll('button')).forEach(function(b){var bt=lang==='fr'?'UTILISER DANS MA DEMANDE':lang==='en'?'USE IN MY ENQUIRY':'GEBRUIK IN MIJN AANVRAAG';if(b.textContent.trim()!==bt)b.textContent=bt;});[].slice.call(kaart.querySelectorAll('*')).forEach(function(el){if(el.children.length===0){var t=el.textContent.trim();var m=t.match(/^€([\\d.,]+)$/);if(m&&lang==='fr')el.textContent=m[1].replace('.',',')+' €';var m2=t.match(/^([\\d.,]+)\\s*€$/);if(m2&&lang!=='fr')el.textContent='€'+m2[1].replace(',','.');}});"
-          if 'UTILISER DANS MA DEMANDE' not in s:
+          code = "/*joyKaartKnop*/[].slice.call(kaart.querySelectorAll('button')).forEach(function(b){var bt=lang==='fr'?'UTILISER DANS MA DEMANDE':lang==='en'?'USE IN MY ENQUIRY':'GEBRUIK IN MIJN AANVRAAG';if(b.textContent.trim()!==bt)b.textContent=bt;});[].slice.call(kaart.querySelectorAll('*')).forEach(function(el){if(el.children.length===0){var t=el.textContent.trim();var m=t.match(/^€([\\d.,]+)$/);if(m&&lang==='fr')el.textContent=m[1].replace('.',',')+' €';var m2=t.match(/^([\\d.,]+)\\s*€$/);if(m2&&lang!=='fr')el.textContent='€'+m2[1].replace(',','.');}});"
+          if 'joyKaartKnop' not in s:
               s = s.replace('}setInterval(zet,500)', code + '}setInterval(zet,500)', 1)
               print('kaartknop toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=42" defer></script>'
+          tag = '<script src="/vertaling.js?v=43" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
