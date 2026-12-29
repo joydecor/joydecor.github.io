@@ -11,42 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Samenvatting live en pill uitlijnen
+      - name: Samenvatting en pill-uitlijning herstellen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('top:22px;right:58px;width:124px;height:28px', 'top:29px;right:60px;width:122px;height:24px')
-          s = s.replace('#joy-lang-m button{height:20px;font-size:11px}', '#joy-lang-m button{height:16px;font-size:10px}')
-          fix = '''
-          ;(function joySamenvatting(){
-          function tel(){
-           var knoppen=[].slice.call(document.querySelectorAll('button')).filter(function(b){var t=b.textContent.trim();return t==='\u2212'||t==='-'||t==='+';});
-           var waarden=[];
-           knoppen.forEach(function(b){var m=(b.parentElement?b.parentElement.textContent:'').match(/\d+/);if(m)waarden.push(parseInt(m[0],10));});
-           var uniek=[];waarden.forEach(function(v,i){if(i%2===0)uniek.push(v);});
-           return uniek;
-          }
-          function zet(){
-           var w=tel();if(w.length<3)return;
-           var slider=document.querySelector('input[type=range]');var km=slider?parseInt(slider.value,10):10;
-           var lang=(document.documentElement.lang||'nl').slice(0,2);
-           var labels;
-           if(lang==='fr')labels=['Décoration \u00b7 '+w[0]+(w[0]===1?' table':' tables'),'Location \u00b7 '+w[1]+(w[1]===1?' table':' tables')+', '+w[2]+(w[2]===1?' chaise':' chaises'),km>25?'Transport \u00b7 '+km+' km \u00d7 2 \u00d7 0,40 \u20ac':'Transport \u00b7 '+km+' km (gratuit jusqu\u2019à 25 km)'];
-           else if(lang==='en')labels=['Decoration \u00b7 '+(w[0]===1?'1 decorated table':w[0]+' tables'),'Hire \u00b7 '+(w[1]===1?'1 table for hire':w[1]+' tables')+', '+(w[2]===1?'1 chair for hire':w[2]+' chairs'),km>25?'Delivery \u00b7 '+km+' km \u00d7 2 \u00d7 \u20ac0.40':'Delivery \u00b7 '+km+' km (free up to 25 km)'];
-           else labels=['Decoratie \u00b7 '+w[0]+(w[0]===1?' tafel':' tafels'),'Huur \u00b7 '+w[1]+(w[1]===1?' tafel':' tafels')+', '+w[2]+(w[2]===1?' stoel':' stoelen'),km>25?'Vervoer \u00b7 '+km+' km \u00d7 2 \u00d7 \u20ac0,40':'Vervoer \u00b7 '+km+' km (gratis tot en met 25 km)'];
-           var regels=[].slice.call(document.querySelectorAll('span,div,p,li,td')).filter(function(el){return el.children.length===0&&/^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) \u00b7/.test(el.textContent.trim());});
-           regels.forEach(function(el){var t=el.textContent.trim();var i=/^(Decoratie|Décoration|Decoration)/.test(t)?0:/^(Huur|Location|Hire)/.test(t)?1:2;if(el.textContent!==labels[i])el.textContent=labels[i];});
-          }
-          setInterval(zet,200);zet();
-          })();
-          '''
-          if 'joySamenvatting' not in s:
-              s = s + fix
-              print('samenvatting-fix toegevoegd')
+          s = s.replace('top:16px;right:64px', 'top:29px;right:60px')
+          s = re.sub(r"return t===.*?t==='\+';", "return t==='+';", s, count=1)
+          s = s.replace('if(i%2===0)uniek.push(v)', 'uniek.push(v)')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=13" defer></script>'
+          print('samenvatting en uitlijning hersteld')
+          tag = '<script src="/vertaling.js?v=14" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
