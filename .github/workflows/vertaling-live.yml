@@ -1,4 +1,4 @@
-name: FR script herstellen
+name: Formulier en privacy herstellen
 on:
   workflow_dispatch:
   push:
@@ -11,41 +11,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Origineel script terug op FR en EN
+      - name: Puur origineel script en privacy-links
         run: |
           python3 - <<'PY'
-          import pathlib, re, json
+          import pathlib, re
           root=pathlib.Path('.')
           nl=(root/'index.html').read_text(encoding='utf-8')
-          scripts=re.findall(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>',nl,flags=re.S)
-          scripts=[s for s in scripts if 'joydecor-taal-keuze' not in s]
-          js=(root/'vertaling.js').read_text(encoding='utf-8')
-          D=[json.loads(m) for m in re.findall(r'\["(?:\\.|[^"\\])*","(?:\\.|[^"\\])*","(?:\\.|[^"\\])*"\]',js)]
-          def veilig_script(script,idx):
-              pairs=sorted([x for x in D if len(x)>=3 and x[0] and x[idx] and len(x[0])>=18],key=lambda x:-len(x[0]))
-              for x in pairs:
-                  doel=x[idx].replace(chr(39),chr(92)+chr(39))
-                  script=script.replace(x[0],doel)
-              return script
-          extra={
-           'fr':[('Zacht &amp; romantisch','Doux &amp; romantique'),('Warm &amp; sfeervol','Chaud &amp; convivial'),('Puur &amp; tijdloos','Pur &amp; intemporel'),('Kies &amp; personaliseer','Choisissez et personnalisez'),('DÉCORATION DE TABLE VERHUUR','LOCATION DE DÉCORATION DE TABLE'),('€35par','35 € par'),('acompte de€50','acompte de 50 €'),('acompte de €50','acompte de 50 €')],
-           'en':[('Zacht &amp; romantisch','Soft &amp; romantic'),('Warm &amp; sfeervol','Warm &amp; atmospheric'),('Puur &amp; tijdloos','Pure &amp; timeless'),('Kies &amp; personaliseer','Choose &amp; personalise'),('TABLE DECORATION VERHUUR','TABLE DECORATION HIRE')]}
-          for code,idx in [('fr',1),('en',2)]:
+          scripts=[s for s in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>',nl,flags=re.S) if 'joydecor-taal-keuze' not in s]
+          for code in ['fr','en']:
               p=root/code/'index.html'; html=p.read_text(encoding='utf-8')
-              huidige=re.findall(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>',html,flags=re.S)
-              print(code,'huidige scripts',len(huidige))
-              # eerste script is taaldoorsturing, behouden; daarna originele scripts in volgorde
-              te_vervangen=[s for s in huidige if 'joydecor-taal-keuze' not in s]
-              for oud,nieuw in zip(te_vervangen,scripts):
-                  html=html.replace(oud,veilig_script(nieuw,idx),1)
-              for a,b in extra[code]: html=html.replace(a,b)
+              huidige=[s for s in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>',html,flags=re.S) if 'joydecor-taal-keuze' not in s]
+              for oud,nieuw in zip(huidige,scripts):
+                  html=html.replace(oud,nieuw,1)
               p.write_text(html,encoding='utf-8')
-              print(code,'hersteld')
+              print(code,'puur script terug')
+          doelen={'index.html':'/privacyverklaring.html','privacyverklaring.html':'/privacyverklaring.html','fr/index.html':'/fr/privacyverklaring.html','fr/privacyverklaring.html':'/fr/privacyverklaring.html','en/index.html':'/en/privacyverklaring.html','en/privacyverklaring.html':'/en/privacyverklaring.html'}
+          for naam,doel in doelen.items():
+              p=root/naam; html=p.read_text(encoding='utf-8')
+              html=re.sub(r'href="[^"]*(?:privacyverklaring|politique de confidentialité|privacy policy)[^"]*"','href="'+doel+'"',html,flags=re.I)
+              html=html.replace('/taal.js?v=2','/taal.js?v=3')
+              p.write_text(html,encoding='utf-8')
+              print(naam,'privacy ->',doel)
+          t=(root/'taal.js').read_text(encoding='utf-8')
+          if 'joyMeldingFix' not in t:
+              t += r'''
+          ;(function joyMeldingFix(){var lang=location.pathname.indexOf('/fr')===0?'fr':location.pathname.indexOf('/en')===0?'en':'nl';if(lang==='nl')return;var map=lang==='fr'?[['Bedankt voor je aanvraag','Merci pour votre demande'],['Je aanvraag is goed verzonden','Votre demande a bien été envoyée'],['Vul nog in:','Veuillez indiquer :'],['Ga akkoord met de privacyverklaring','Veuillez accepter la politique de confidentialité'],['Kopieer aanvraag','Copier la demande'],['Gekopieerd','Copiée']]:[['Bedankt voor je aanvraag','Thank you for your enquiry'],['Je aanvraag is goed verzonden','Your enquiry has been sent successfully'],['Vul nog in:','Please fill in:'],['Ga akkoord met de privacyverklaring','Please accept the privacy policy'],['Kopieer aanvraag','Copy enquiry'],['Gekopieerd','Copied']];function fix(node){if(node.nodeType===3){var v=node.nodeValue;map.forEach(function(x){if(v.indexOf(x[0])>=0)v=v.split(x[0]).join(x[1]);});if(v!==node.nodeValue)node.nodeValue=v;}else if(node.childNodes){[].slice.call(node.childNodes).forEach(fix);}}new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fix(m.target);m.addedNodes.forEach(fix);});}).observe(document.body,{childList:true,subtree:true,characterData:true});})();
+          '''
+          (root/'taal.js').write_text(t,encoding='utf-8')
           PY
       - name: Committen
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
-          git add fr/index.html en/index.html
-          git diff --cached --quiet || git commit -m "FR calculator script herstellen"
+          git add index.html privacyverklaring.html fr en taal.js
+          git diff --cached --quiet || git commit -m "Formulier en privacy-links herstellen"
           git push
