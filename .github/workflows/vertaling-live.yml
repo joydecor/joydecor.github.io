@@ -11,16 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Grootste bedrag is totaal
+      - name: Totaal binnengetal herstellen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('groot[groot.length-1].textContent=geld(tot,lang);', 'groot.sort(function(a,b){return parseFloat(getComputedStyle(b).fontSize)-parseFloat(getComputedStyle(a).fontSize);});groot[0].textContent=geld(tot,lang);')
-          s = s.replace('getComputedStyle(el).fontSize)>16', 'getComputedStyle(el).fontSize)>13')
+          s = s.replace(r"/^(€[\d.,]+|[\d.,]+\s*€)$/.test(el.textContent.trim())&&parseFloat(getComputedStyle(el).fontSize)>13", r"/^(€[\d.,]+|[\d.,]+\s*€|[\d]+([.,][\d]+)?)$/.test(el.textContent.trim())&&parseFloat(getComputedStyle(el).fontSize)>13")
+          s = s.replace('groot[0].textContent=geld(tot,lang);', "groot[0].textContent=groot[0].textContent.indexOf('€')>=0?geld(tot,lang):geld(tot,lang).replace('€','').trim();")
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=35" defer></script>'
+          tag = '<script src="/vertaling.js?v=36" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
