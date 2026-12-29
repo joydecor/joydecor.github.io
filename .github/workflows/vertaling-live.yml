@@ -15,7 +15,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, re
-          tag = '<script src="/vertaling.js?v=3" defer></script>'
+          tag = '<script src="/vertaling.js?v=4" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
