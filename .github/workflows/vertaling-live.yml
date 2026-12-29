@@ -11,20 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Totaal in richtprijs-kaart herstellen
+      - name: Totaal-label en bedrag herstellen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          oud = "var tot=[].slice.call(document.querySelectorAll('span,div,p,strong,em'))"
-          nieuw = "var kop=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /richtprijs|estimation|guide price/i.test(h.textContent);})[0];var tot=kop?[].slice.call(kop.parentElement.querySelectorAll('span,div,p,strong,em')):[]"
-          if 'var kop=' not in s:
+          oud = "if(tot.length){var tel2=tot[tot.length-1];var tv=geld(totaal,lang);if(tel2.textContent.trim()!==tv)tel2.textContent=tv;}"
+          nieuw = "if(tot.length>=2){var tv=geld(totaal,lang);tot[tot.length-2].textContent=lang==='nl'?'Totaal':'Total';tot[tot.length-1].textContent=tv;}"
+          if 'tot[tot.length-2]' not in s:
               assert oud in s
               s = s.replace(oud, nieuw, 1)
-              print('totaal-kaart-fix toegevoegd')
+              print('totaal-label-fix toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=20" defer></script>'
+          tag = '<script src="/vertaling.js?v=21" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
