@@ -17,11 +17,11 @@ jobs:
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('el.children.length===0&&', '')
-          s = s.replace('span,div,p,li,td', 'span')
+          s = s.replace("querySelectorAll('span')", "querySelectorAll('span,div')")
+          s = s.replace('return /^(Decoratie', "return el.textContent.indexOf('€')<0&&el.textContent.trim().length<70&&/^(Decoratie")
           p.write_text(s, encoding='utf-8')
           print('samenvatting hersteld')
-          tag = '<script src="/vertaling.js?v=15" defer></script>'
+          tag = '<script src="/vertaling.js?v=16" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
