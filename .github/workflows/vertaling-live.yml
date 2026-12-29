@@ -11,15 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Kaart-guard beperken
+      - name: Rustig bijwerken
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace("a.querySelector('h3')&&/richtprijs|estimation|guide price/i.test(a.querySelector('h3').textContent))return", "a.querySelector('h3')&&a.textContent.length<700&&/richtprijs|estimation|guide price/i.test(a.querySelector('h3').textContent))return")
+          s = s.replace('setInterval(zet,50)', 'setInterval(zet,250)')
+          s = s.replace("kop.textContent=lang==='fr'?'Votre estimation':lang==='en'?'Your guide price':'Jouw richtprijs';", "var kopTekst=lang==='fr'?'Votre estimation':lang==='en'?'Your guide price':'Jouw richtprijs';if(kop.textContent!==kopTekst)kop.textContent=kopTekst;")
+          s = s.replace("if(t==='Totaal'||t==='Total')el.textContent=lang==='nl'?'Totaal':'Total';", "if((t==='Totaal'||t==='Total')&&el.textContent!==(lang==='nl'?'Totaal':'Total'))el.textContent=lang==='nl'?'Totaal':'Total';")
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=39" defer></script>'
+          tag = '<script src="/vertaling.js?v=40" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
