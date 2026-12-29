@@ -77,7 +77,7 @@ function init(){
  ["nl","fr","en"].forEach(function(l,i){if(i){var s=document.createElement("span");s.textContent="|";sw.appendChild(s);}var b=document.createElement("button");b.type="button";b.dataset.lang=l;b.textContent=l.toUpperCase();b.setAttribute("aria-label",l==="nl"?"Nederlands":l==="fr"?"Français":"English");b.addEventListener("click",function(){apply(l);});sw.appendChild(b);});
  var header=document.querySelector("header");
  var boek=header?header.querySelector("a[href$='#boeken']"):null;
- if(boek&&boek.parentElement){boek.parentElement.insertBefore(sw,boek);var sw2=sw.cloneNode(true);sw2.id="joy-lang-m";sw2.style.cssText="position:fixed;top:16px;right:64px;display:none";document.body.appendChild(sw2);sw2.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){apply(b.dataset.lang);});});var vis=function(){sw2.style.display=window.innerWidth<=820?"inline-flex":"none";};vis();window.addEventListener("resize",vis);}
+ if(boek&&boek.parentElement){boek.parentElement.insertBefore(sw,boek);var sw2=sw.cloneNode(true);sw2.id="joy-lang-m";sw2.style.cssText="position:fixed;top:29px;right:60px;display:none";document.body.appendChild(sw2);sw2.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){apply(b.dataset.lang);});});var vis=function(){sw2.style.display=window.innerWidth<=820?"inline-flex":"none";};vis();window.addEventListener("resize",vis);}
  else if(header){header.appendChild(sw);}
  else{sw.style.position="fixed";sw.style.top="12px";sw.style.right="12px";document.body.appendChild(sw);}
  var form=document.querySelector("form");
@@ -93,10 +93,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 ;(function joySamenvatting(){
 function tel(){
- var knoppen=[].slice.call(document.querySelectorAll('button')).filter(function(b){var t=b.textContent.trim();return t==='−'||t==='-'||t==='+';});
+ var knoppen=[].slice.call(document.querySelectorAll('button')).filter(function(b){var t=b.textContent.trim();return t==='+';});
  var waarden=[];
  knoppen.forEach(function(b){var m=(b.parentElement?b.parentElement.textContent:'').match(/\d+/);if(m)waarden.push(parseInt(m[0],10));});
- var uniek=[];waarden.forEach(function(v,i){if(i%2===0)uniek.push(v);});
+ var uniek=[];waarden.forEach(function(v,i){uniek.push(v);});
  return uniek;
 }
 function zet(){
