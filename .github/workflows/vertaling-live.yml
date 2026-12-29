@@ -11,17 +11,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Samenvatting live herstellen
+      - name: Samenvatting volledig live herstellen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace("querySelectorAll('span')", "querySelectorAll('span,div')")
-          s = s.replace('return /^(Decoratie', "return el.textContent.indexOf('€')<0&&el.textContent.trim().length<70&&/^(Decoratie")
-          p.write_text(s, encoding='utf-8')
-          print('samenvatting hersteld')
-          tag = '<script src="/vertaling.js?v=16" defer></script>'
+          fix = ''';(function joySamenvatting(){
+          function tel(){var w=[];[].slice.call(document.querySelectorAll('button')).forEach(function(b){if(b.textContent.trim()==='+'){var m=(b.parentElement?b.parentElement.textContent:'').match(/\d+/);if(m)w.push(parseInt(m[0],10));}});return w;}
+          function geld(v,lang){var t=(Math.round(v*100)/100).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');if(lang!=='en')t=t.replace('.',',');return lang==='fr'?t+' \u20ac':'\u20ac'+t;}
+          function zet(){
+           var w=tel();if(w.length<3)return;
+           var slider=document.querySelector('input[type=range]');var km=slider?parseInt(slider.value,10):10;
+           var lang=(document.documentElement.lang||'nl').slice(0,2);var labels;
+           if(lang==='fr')labels=['Décoration \u00b7 '+w[0]+(w[0]===1?' table':' tables'),'Location \u00b7 '+w[1]+(w[1]===1?' table':' tables')+', '+w[2]+(w[2]===1?' chaise':' chaises'),km>25?'Transport \u00b7 '+km+' km \u00d7 2 \u00d7 0,40 \u20ac':'Transport \u00b7 '+km+' km (gratuit jusqu\u2019à 25 km)'];
+           else if(lang==='en')labels=['Decoration \u00b7 '+(w[0]===1?'1 decorated table':w[0]+' tables'),'Hire \u00b7 '+(w[1]===1?'1 table for hire':w[1]+' tables')+', '+(w[2]===1?'1 chair for hire':w[2]+' chairs'),km>25?'Delivery \u00b7 '+km+' km \u00d7 2 \u00d7 \u20ac0.40':'Delivery \u00b7 '+km+' km (free up to 25 km)'];
+           else labels=['Decoratie \u00b7 '+w[0]+(w[0]===1?' tafel':' tafels'),'Huur \u00b7 '+w[1]+(w[1]===1?' tafel':' tafels')+', '+w[2]+(w[2]===1?' stoel':' stoelen'),km>25?'Vervoer \u00b7 '+km+' km \u00d7 2 \u00d7 \u20ac0,40':'Vervoer \u00b7 '+km+' km (gratis tot en met 25 km)'];
+           [].slice.call(document.querySelectorAll('span,div,p,li,td,strong,em')).forEach(function(el){var t=el.textContent.trim();if(t.indexOf('\u20ac')<0&&t.length<70&&/^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) \u00b7/.test(t)){var i=/^(Decoratie|Décoration|Decoration)/.test(t)?0:/^(Huur|Location|Hire)/.test(t)?1:2;if(el.textContent!==labels[i])el.textContent=labels[i];}});
+           var decor=w[0]*35,huur=w[1]*15+w[2]*1.5,vervoer=km>25?km*2*0.4:0,totaal=decor+huur+vervoer;
+           var bedragen=[].slice.call(document.querySelectorAll('span,div,p,li,td,strong,em')).filter(function(el){return el.children.length===0&&/^(\u20ac[\d.,]+|[\d.,]+\s*\u20ac)$/.test(el.textContent.trim());});
+           var kaart=bedragen.slice(km>25?-4:-3);
+           if(kaart.length>=3){var vals=kaart.length===4?[decor,huur,vervoer,totaal]:[decor,huur,totaal];kaart.forEach(function(el,i){var v=geld(vals[i],lang);if(el.textContent.trim()!==v)el.textContent=v;});}
+          }
+          setInterval(zet,200);zet();})();'''
+          s2, n = re.subn(r';\(function joySamenvatting\(\).*?\}\)\(\);?\s*$', lambda m: fix, s, flags=re.S)
+          assert n == 1, 'fixer niet gevonden'
+          p.write_text(s2, encoding='utf-8')
+          print('samenvatting volledig hersteld')
+          tag = '<script src="/vertaling.js?v=17" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
