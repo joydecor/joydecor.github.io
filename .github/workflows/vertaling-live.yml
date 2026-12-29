@@ -11,16 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Alleen samenvattingslabels live
+      - name: Totaalgetal live herstellen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s2, n = re.subn(r'var decor=w\[0\]\*35.*?setInterval\(zet,200\)', '}setInterval(zet,200)', s, flags=re.S)
-          print('bedragcode verwijderd:', n)
-          p.write_text(s2, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=22" defer></script>'
+          code = "var kop=[].slice.call(document.querySelectorAll('h3')).filter(function(h){return /richtprijs|estimation|guide price/i.test(h.textContent);})[0];if(kop){var nums=[].slice.call(kop.parentElement.querySelectorAll('span,div,p,strong,em')).filter(function(el){return el.children.length===0&&/^[\\d]+([.,][\\d]+)?$/.test(el.textContent.trim());});if(nums.length){var tot=w[0]*35+w[1]*15+w[2]*1.5+(km>25?km*2*0.4:0);nums[nums.length-1].textContent=geld(tot,lang).replace('€','').trim();}}"
+          if 'var nums=' not in s:
+              assert '}setInterval(zet,200)' in s
+              s = s.replace('}setInterval(zet,200)', code + '}setInterval(zet,200)', 1)
+              print('totaalgetal-fix toegevoegd')
+          p.write_text(s, encoding='utf-8')
+          tag = '<script src="/vertaling.js?v=23" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
