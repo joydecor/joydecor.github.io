@@ -11,17 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Bedragen niet terugzetten
+      - name: Totaal via id of class herstellen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          if 'bedrag-guard' not in s:
-              s = s.replace("if(el.closest('.joy-lang'))return;", "if(el.closest('.joy-lang'))return;/*bedrag-guard*/if(/^(€[\\d.,]+|[\\d.,]+\\s*€)$/.test(el.textContent.trim()))return;", 1)
-              print('bedrag-guard toegevoegd')
+          code = "var totEl=document.querySelector('[id*=totaal i],[id*=total i],[class*=totaal i],[class*=total i]');if(totEl){var tot2=w[0]*35+w[1]*15+w[2]*1.5+(km>25?km*2*0.4:0);totEl.textContent=geld(tot2,lang);}"
+          if 'var totEl=' not in s:
+              s = s.replace('var kop=', code + 'var kop=', 1)
+              print('totaal-id-fix toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=27" defer></script>'
+          tag = '<script src="/vertaling.js?v=28" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
