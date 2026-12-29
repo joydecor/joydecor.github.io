@@ -23,7 +23,7 @@ jobs:
               c=js[i]
               if instr:
                   if esc: esc=False
-                  elif c=='\\': esc=True
+                  elif c==chr(92): esc=True
                   elif c=='"': instr=False
               else:
                   if c=='"': instr=True
