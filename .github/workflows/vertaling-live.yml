@@ -1,31 +1,31 @@
-name: Formulierdiagnose
+name: Formulier-id herstellen
 on:
   workflow_dispatch:
   push:
     paths:
       - .github/workflows/vertaling-live.yml
 permissions:
-  contents: read
+  contents: write
 jobs:
-  diagnose:
+  patch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Vergelijk formulieren
+      - name: Gelegenheid-id terugzetten
         run: |
           python3 - <<'PY'
-          import pathlib, re
-          for naam in ['index.html','fr/index.html','en/index.html']:
-              html=pathlib.Path(naam).read_text(encoding='utf-8')
-              print('===',naam)
-              m=re.search(r'<form[^>]*>',html); print('FORM',m.group(0) if m else 'geen')
-              for tag in re.findall(r'<(?:input|select|textarea|button)[^>]*>',html):
-                  if any(x in tag for x in ['id=','name=','type="submit"','type="hidden"']):
-                      print(re.sub(r'value="[A-Za-z0-9-]{20,}"','value="[verborgen]"',tag)[:260])
-              for woord in ['addEventListener("submit"',"addEventListener('submit'",'onsubmit','web3forms','fetch(']:
-                  i=html.find(woord)
-                  if i>=0:
-                      stuk=html[max(0,i-200):i+1200]
-                      stuk=re.sub(r'[A-Za-z0-9-]{30,}','[verborgen]',stuk)
-                      print('SCRIPT BIJ',woord,stuk.replace(chr(10),' ')[:1400])
+          import pathlib
+          for naam in ['fr/index.html','en/index.html']:
+              p=pathlib.Path(naam); html=p.read_text(encoding='utf-8')
+              html=html.replace('id="OCCASION"','id="gelegenheid"').replace("id='OCCASION'","id='gelegenheid'")
+              html=html.replace('for="OCCASION"','for="gelegenheid"')
+              p.write_text(html,encoding='utf-8')
+              print(naam,'id hersteld', 'id="gelegenheid"' in html)
           PY
+      - name: Committen
+        run: |
+          git config user.name "joydecor"
+          git config user.email "info@joydecor.be"
+          git add fr/index.html en/index.html
+          git diff --cached --quiet || git commit -m "Formulier-id FR EN herstellen"
+          git push
