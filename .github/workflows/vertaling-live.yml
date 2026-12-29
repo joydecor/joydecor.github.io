@@ -11,15 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Totaal alle elementen
+      - name: Kaart-guard beperken
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace("kaart.querySelectorAll('span,div,p,strong,em')", "kaart.querySelectorAll('*')")
+          s = s.replace("a.querySelector('h3')&&/richtprijs|estimation|guide price/i.test(a.querySelector('h3').textContent))return", "a.querySelector('h3')&&a.textContent.length<700&&/richtprijs|estimation|guide price/i.test(a.querySelector('h3').textContent))return")
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=38" defer></script>'
+          tag = '<script src="/vertaling.js?v=39" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
