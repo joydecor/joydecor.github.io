@@ -11,17 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Getallen niet terugzetten
+      - name: Totaalrij niet terugzetten
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          if 'nodeValue.trim()))return' not in s:
-              s = s.replace('nodes().forEach(function(n){', 'nodes().forEach(function(n){if(/^\\d+([.,]\\d+)?$/.test(n.nodeValue.trim()))return;', 1)
-              print('getal-guard toegevoegd')
+          if 'Totaal|Total/.test(el.textContent)' not in s:
+              s = s.replace("if(el.closest('.joy-lang'))return;", "if(el.closest('.joy-lang'))return;if(/Totaal|Total/.test(el.textContent)&&el.textContent.length<90)return;", 1)
+              print('totaalrij-guard toegevoegd')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=25" defer></script>'
+          tag = '<script src="/vertaling.js?v=26" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
