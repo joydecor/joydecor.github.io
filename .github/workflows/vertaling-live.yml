@@ -11,17 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rustig bijwerken
+      - name: Lus stoppen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('setInterval(zet,50)', 'setInterval(zet,250)')
-          s = s.replace("kop.textContent=lang==='fr'?'Votre estimation':lang==='en'?'Your guide price':'Jouw richtprijs';", "var kopTekst=lang==='fr'?'Votre estimation':lang==='en'?'Your guide price':'Jouw richtprijs';if(kop.textContent!==kopTekst)kop.textContent=kopTekst;")
-          s = s.replace("if(t==='Totaal'||t==='Total')el.textContent=lang==='nl'?'Totaal':'Total';", "if((t==='Totaal'||t==='Total')&&el.textContent!==(lang==='nl'?'Totaal':'Total'))el.textContent=lang==='nl'?'Totaal':'Total';")
+          s = s.replace('setInterval(zet,250)', 'setInterval(zet,500)')
+          s = s.replace('groot[0].dataset.joyTot=gewenst;', 'if(groot[0].dataset.joyTot!==gewenst)groot[0].dataset.joyTot=gewenst;')
+          s, n = re.subn(r"if\(/\^\(Richtprijs op basis\|Votre estimation est\|This guide price\)/\.test\(t\)\)el\.textContent=(.*?);(\}\);\})", r"if(/^(Richtprijs op basis|Votre estimation est|This guide price)/.test(t)){var nt=\1;if(el.textContent!==nt)el.textContent=nt;}\2", s, count=1)
+          print('notitie voorwaardelijk:', n)
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=40" defer></script>'
+          tag = '<script src="/vertaling.js?v=41" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
