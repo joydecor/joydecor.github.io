@@ -11,34 +11,45 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Favicon homepage en vertaaldetails
+      - name: Samenvatting live en pill uitlijnen
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          extra = ''',,["Foto vergroten: Detail van een Blush-tafel met roze accenten en goud bestek","Agrandir la photo : Détail d'une table Blush avec accents roses et couverts dorés","Enlarge photo: Detail of a Blush table with pink accents and gold cutlery"],["Foto vergroten: Burgundy-tafel bij het raam met kaarslicht","Agrandir la photo : Table Burgundy près de la fenêtre à la lumière des bougies","Enlarge photo: Burgundy table by the window in candlelight"],["Foto vergroten: Feestzaal vol gedekte Blush-tafels","Agrandir la photo : Salle de fête pleine de tables Blush dressées","Enlarge photo: Party venue full of set Blush tables"],["Foto vergroten: Ivory-tafel met crèmekleurige servetten","Agrandir la photo : Table Ivory avec serviettes crème","Enlarge photo: Ivory table with cream-coloured napkins"],["Foto vergroten: Close-up van een gedekte plaats met gouden servetring","Agrandir la photo : Gros plan d'une place dressée avec rond de serviette doré","Enlarge photo: Close-up of a set place with a gold napkin ring"],["Foto vergroten: Buitentafel in het groen met witte bloemen","Agrandir la photo : Table extérieure dans la verdure avec fleurs blanches","Enlarge photo: Outdoor table in greenery with white flowers"],["Foto vergroten: Ivory-tafels onder een tent in de tuin","Agrandir la photo : Tables Ivory sous une tente dans le jardin","Enlarge photo: Ivory tables under a tent in the garden"],["Foto vergroten: Sfeervolle zaal met ronde tafels en bloemen","Agrandir la photo : Salle conviviale avec tables rondes et fleurs","Enlarge photo: Atmospheric venue with round tables and flowers"]'''
-          if 'Foto vergroten: Detail' not in s:
-              s = s.replace('];\nvar map=', extra + '];\nvar map=', 1)
-              print('galerij-aria toegevoegd')
-          s = s.replace('Decoratie · (\\d+) tafels', 'Decoratie · (\\d+) tafels?')
-          s = s.replace('Huur · (\\d+) tafels, (\\d+) stoelen', 'Huur · (\\d+) tafels?, (\\d+) stoelen?')
-          s = s.replace('Decoratie · (\\d+) tafel', 'Decoratie · (\\d+) tafels?')
+          s = s.replace('top:22px;right:58px;width:124px;height:28px', 'top:29px;right:60px;width:122px;height:24px')
+          s = s.replace('#joy-lang-m button{height:20px;font-size:11px}', '#joy-lang-m button{height:16px;font-size:10px}')
+          fix = '''
+          ;(function joySamenvatting(){
+          function tel(){
+           var knoppen=[].slice.call(document.querySelectorAll('button')).filter(function(b){var t=b.textContent.trim();return t==='\u2212'||t==='-'||t==='+';});
+           var waarden=[];
+           knoppen.forEach(function(b){var m=(b.parentElement?b.parentElement.textContent:'').match(/\d+/);if(m)waarden.push(parseInt(m[0],10));});
+           var uniek=[];waarden.forEach(function(v,i){if(i%2===0)uniek.push(v);});
+           return uniek;
+          }
+          function zet(){
+           var w=tel();if(w.length<3)return;
+           var slider=document.querySelector('input[type=range]');var km=slider?parseInt(slider.value,10):10;
+           var lang=(document.documentElement.lang||'nl').slice(0,2);
+           var labels;
+           if(lang==='fr')labels=['Décoration \u00b7 '+w[0]+(w[0]===1?' table':' tables'),'Location \u00b7 '+w[1]+(w[1]===1?' table':' tables')+', '+w[2]+(w[2]===1?' chaise':' chaises'),km>25?'Transport \u00b7 '+km+' km \u00d7 2 \u00d7 0,40 \u20ac':'Transport \u00b7 '+km+' km (gratuit jusqu\u2019à 25 km)'];
+           else if(lang==='en')labels=['Decoration \u00b7 '+(w[0]===1?'1 decorated table':w[0]+' tables'),'Hire \u00b7 '+(w[1]===1?'1 table for hire':w[1]+' tables')+', '+(w[2]===1?'1 chair for hire':w[2]+' chairs'),km>25?'Delivery \u00b7 '+km+' km \u00d7 2 \u00d7 \u20ac0.40':'Delivery \u00b7 '+km+' km (free up to 25 km)'];
+           else labels=['Decoratie \u00b7 '+w[0]+(w[0]===1?' tafel':' tafels'),'Huur \u00b7 '+w[1]+(w[1]===1?' tafel':' tafels')+', '+w[2]+(w[2]===1?' stoel':' stoelen'),km>25?'Vervoer \u00b7 '+km+' km \u00d7 2 \u00d7 \u20ac0,40':'Vervoer \u00b7 '+km+' km (gratis tot en met 25 km)'];
+           var regels=[].slice.call(document.querySelectorAll('span,div,p,li,td')).filter(function(el){return el.children.length===0&&/^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) \u00b7/.test(el.textContent.trim());});
+           regels.forEach(function(el){var t=el.textContent.trim();var i=/^(Decoratie|Décoration|Decoration)/.test(t)?0:/^(Huur|Location|Hire)/.test(t)?1:2;if(el.textContent!==labels[i])el.textContent=labels[i];});
+          }
+          setInterval(zet,200);zet();
+          })();
+          '''
+          if 'joySamenvatting' not in s:
+              s = s + fix
+              print('samenvatting-fix toegevoegd')
           p.write_text(s, encoding='utf-8')
-          print('enkelvoud-labels hersteld')
-          icons = '<link rel="icon" href="https://joydecor.be/favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="48x48" href="https://joydecor.be/favicon-48x48.png">\n<link rel="icon" type="image/png" sizes="192x192" href="https://joydecor.be/favicon-192x192.png">\n<link rel="icon" type="image/png" sizes="512x512" href="https://joydecor.be/favicon-512x512.png">\n<link rel="apple-touch-icon" href="https://joydecor.be/apple-touch-icon.png">\n'
-          logo = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Joy Decor","url":"https://joydecor.be/","logo":"https://joydecor.be/logo.png"}</script>\n'
-          tag = '<script src="/vertaling.js?v=12" defer></script>'
+          tag = '<script src="/vertaling.js?v=13" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
-              if 'favicon-192x192.png' not in s:
-                  assert '</head>' in s
-                  s = s.replace('</head>', icons + '</head>', 1)
-                  print(name, 'favicon-links toegevoegd')
-              if name == 'index.html' and 'joydecor.be/logo.png' not in s:
-                  s = s.replace('</head>', logo + '</head>', 1)
-                  print(name, 'logo structured data toegevoegd')
               s = re.sub(r'<script src="/vertaling\.js\?v=\d+" defer></script>', tag, s)
               p.write_text(s, encoding='utf-8')
           PY
