@@ -11,15 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Kaart-container zoeken
+      - name: Grootste bedrag is totaal
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('var kaart=kop.parentElement;', 'var kaart=kop;while(kaart&&!/Totaal|Total/.test(kaart.textContent))kaart=kaart.parentElement;if(!kaart)kaart=kop.parentElement;')
+          s = s.replace('groot[groot.length-1].textContent=geld(tot,lang);', 'groot.sort(function(a,b){return parseFloat(getComputedStyle(b).fontSize)-parseFloat(getComputedStyle(a).fontSize);});groot[0].textContent=geld(tot,lang);')
+          s = s.replace('getComputedStyle(el).fontSize)>16', 'getComputedStyle(el).fontSize)>13')
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=34" defer></script>'
+          tag = '<script src="/vertaling.js?v=35" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
