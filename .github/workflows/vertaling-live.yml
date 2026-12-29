@@ -1,4 +1,4 @@
-name: Restfragmenten FR EN
+name: Galerij-aria FR EN
 on:
   workflow_dispatch:
   push:
@@ -11,44 +11,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restfragmenten vertalen
+      - name: Galerijlabels vertalen
         run: |
           python3 - <<'PY'
-          import pathlib, re, json
+          import pathlib
           root=pathlib.Path('.')
-          js=(root/'vertaling.js').read_text(encoding='utf-8')
-          D=[json.loads(m) for m in re.findall(r'\["(?:\\.|[^"\\])*","(?:\\.|[^"\\])*","(?:\\.|[^"\\])*"\]',js)]
-          extra={
-          'fr':[('DÉCORATION DE TABLE VERHUUR','LOCATION DE DÉCORATION DE TABLE'),('table decorationverhuur','location de décoration de table'),('VERHUUR','LOCATION'),('Verhuur','Location'),('verhuur','location'),('Foto vergroten:','Agrandir la photo :'),('Vorige foto','Photo précédente'),('Volgende foto','Photo suivante'),('Sluiten','Fermer')],
-          'en':[('TABLE DECORATION VERHUUR','TABLE DECORATION HIRE'),('table decorationverhuur','table decoration hire'),('VERHUUR','HIRE'),('Verhuur','Hire'),('verhuur','hire'),('Foto vergroten:','Enlarge photo:'),('Vorige foto','Previous photo'),('Volgende foto','Next photo'),('Sluiten','Close')]}
-          for code,idx in [('fr',1),('en',2)]:
-              pairs=sorted([x for x in D if len(x)>=3 and x[0] and x[idx]],key=lambda x:-len(x[0]))
-              for naam in [code+'/index.html',code+'/privacyverklaring.html']:
-                  p=root/naam; html=p.read_text(encoding='utf-8')
-                  def attr_fix(m):
-                      attr,val=m.group(1),m.group(2)
-                      for x in pairs:
-                          if x[0] in val: val=val.replace(x[0],x[idx])
-                      for a,b in extra[code]: val=val.replace(a,b)
-                      return attr+'="'+val+'"'
-                  html=re.sub(r'(aria-label|alt|title)="([^"]*)"',attr_fix,html)
-                  for a,b in extra[code]:
-                      html=html.replace('>'+a+'<','>'+b+'<').replace(' '+a+' ',' '+b+' ')
-                  p.write_text(html,encoding='utf-8')
-                  print(naam,'restfragmenten klaar')
           t=(root/'taal.js').read_text(encoding='utf-8')
-          if 'joyRestFix' not in t:
+          if 'joyGalerijFix' not in t:
               t += r'''
-          ;(function joyRestFix(){var lang=location.pathname.indexOf('/fr')===0?'fr':location.pathname.indexOf('/en')===0?'en':'nl';if(lang==='nl')return;var map=lang==='fr'?[['Bedankt voor je aanvraag','Merci pour votre demande'],['Je aanvraag is goed verzonden naar Joy Decor. Wij nemen zo snel mogelijk contact met je op om je datum te bevestigen. Let op: je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan.',"Votre demande a bien été envoyée à Joy Decor. Nous vous contacterons dès que possible pour confirmer votre date. Attention : votre réservation ne sera définitive qu'après le versement de l'acompte de 50 €."],['naar Joy Decor. Wij nemen zo snel mogelijk contact met je op om je datum te bevestigen.','à Joy Decor. Nous vous contacterons dès que possible pour confirmer votre date.'],['Let op: je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan.',"Attention : votre réservation ne sera définitive qu'après le versement de l'acompte de 50 €."],['VERSTUUR MIJN AANVRAAG','ENVOYER MA DEMANDE'],['Verstuur mijn aanvraag','Envoyer ma demande']]:[['Bedankt voor je aanvraag','Thank you for your enquiry'],['Je aanvraag is goed verzonden naar Joy Decor. Wij nemen zo snel mogelijk contact met je op om je datum te bevestigen. Let op: je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan.','Your enquiry has been sent successfully to Joy Decor. We will contact you as soon as possible to confirm your date. Please note: your booking is only confirmed once the €50 deposit has been paid.'],['naar Joy Decor. Wij nemen zo snel mogelijk contact met je op om je datum te bevestigen.','to Joy Decor. We will contact you as soon as possible to confirm your date.'],['Let op: je reservering staat pas definitief vast zodra het voorschot van €50 is voldaan.','Please note: your booking is only confirmed once the €50 deposit has been paid.'],['VERSTUUR MIJN AANVRAAG','SEND MY ENQUIRY'],['Verstuur mijn aanvraag','Send my enquiry']];function fix(node){if(node.nodeType===3){var v=node.nodeValue;map.forEach(function(x){if(v.indexOf(x[0])>=0)v=v.split(x[0]).join(x[1]);});if(v!==node.nodeValue)node.nodeValue=v;}else if(node.childNodes){[].slice.call(node.childNodes).forEach(fix);}}fix(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fix(m.target);m.addedNodes.forEach(fix);});}).observe(document.body,{childList:true,subtree:true,characterData:true});})();
+          ;(function joyGalerijFix(){var lang=location.pathname.indexOf('/fr')===0?'fr':location.pathname.indexOf('/en')===0?'en':'nl';if(lang==='nl')return;var map=lang==='fr'?[['Foto vergroten: Detail van een Blush-tafel met roze accenten en goud bestek','Agrandir la photo : détail d’une table Blush avec accents roses et couverts dorés'],['Foto vergroten: Burgundy-tafel bij het raam met kaarslicht','Agrandir la photo : table Burgundy près de la fenêtre à la lumière des bougies'],['Foto vergroten: Feestzaal vol gedekte Blush-tafels','Agrandir la photo : salle de fête remplie de tables Blush dressées'],['Foto vergroten: Ivory-tafel met crèmekleurige servetten','Agrandir la photo : table Ivory avec serviettes crème'],['Foto vergroten: Close-up van een gedekte plaats met gouden servetring','Agrandir la photo : gros plan d’une place dressée avec rond de serviette doré'],['Foto vergroten: Buitentafel in het groen met witte bloemen','Agrandir la photo : table extérieure dans la verdure avec fleurs blanches'],['Foto vergroten: Ivory-tafels onder een tent in de tuin','Agrandir la photo : tables Ivory sous une tente dans le jardin'],['Foto vergroten: Sfeervolle zaal met ronde tafels en bloemen','Agrandir la photo : salle chaleureuse avec tables rondes et fleurs'],['Foto vergroten:','Agrandir la photo :'],['Vorige foto','Photo précédente'],['Volgende foto','Photo suivante'],['Sluiten','Fermer']]:[['Foto vergroten: Detail van een Blush-tafel met roze accenten en goud bestek','Enlarge photo: detail of a Blush table with pink accents and gold cutlery'],['Foto vergroten: Burgundy-tafel bij het raam met kaarslicht','Enlarge photo: Burgundy table by the window in candlelight'],['Foto vergroten: Feestzaal vol gedekte Blush-tafels','Enlarge photo: party hall full of set Blush tables'],['Foto vergroten: Ivory-tafel met crèmekleurige servetten','Enlarge photo: Ivory table with cream-coloured napkins'],['Foto vergroten: Close-up van een gedekte plaats met gouden servetring','Enlarge photo: close-up of a place setting with a gold napkin ring'],['Foto vergroten: Buitentafel in het groen met witte bloemen','Enlarge photo: outdoor table in greenery with white flowers'],['Foto vergroten: Ivory-tafels onder een tent in de tuin','Enlarge photo: Ivory tables under a tent in the garden'],['Foto vergroten: Sfeervolle zaal met ronde tafels en bloemen','Enlarge photo: atmospheric hall with round tables and flowers'],['Foto vergroten:','Enlarge photo:'],['Vorige foto','Previous photo'],['Volgende foto','Next photo'],['Sluiten','Close']];function fix(){document.querySelectorAll('[aria-label]').forEach(function(el){var v=el.getAttribute('aria-label');map.forEach(function(x){if(v.indexOf(x[0])>=0)v=v.split(x[0]).join(x[1]);});el.setAttribute('aria-label',v);});}fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label']});})();
           '''
           (root/'taal.js').write_text(t,encoding='utf-8')
+          for naam in ['fr/index.html','en/index.html']:
+              p=root/naam; html=p.read_text(encoding='utf-8')
+              html=html.replace('€35par','35 € par').replace('acompte de€50payé','acompte de 50 € payé')
+              p.write_text(html,encoding='utf-8')
           for naam in ['index.html','privacyverklaring.html','fr/index.html','fr/privacyverklaring.html','en/index.html','en/privacyverklaring.html']:
-              p=root/naam; p.write_text(p.read_text(encoding='utf-8').replace('/taal.js?v=5','/taal.js?v=6'),encoding='utf-8')
+              p=root/naam; p.write_text(p.read_text(encoding='utf-8').replace('/taal.js?v=6','/taal.js?v=7'),encoding='utf-8')
+          print('galerij-aria toegevoegd')
           PY
       - name: Committen
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
           git add index.html privacyverklaring.html fr en taal.js
-          git diff --cached --quiet || git commit -m "Restfragmenten FR EN vertalen"
+          git diff --cached --quiet || git commit -m "Galerij-aria FR EN vertalen"
           git push
