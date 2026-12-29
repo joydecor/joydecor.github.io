@@ -11,11 +11,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Scriptverwijzing toevoegen aan index en privacy
+      - name: Vertaling en scriptverwijzing bijwerken
         run: |
           python3 - <<'PY'
           import pathlib, re
-          tag = '<script src="/vertaling.js?v=5" defer></script>'
+          # 1) vertaling.js: knop zichtbaar op desktop (in nav) en mobiel (vast bovenaan)
+          p = pathlib.Path('vertaling.js')
+          s = p.read_text(encoding='utf-8')
+          s = s.replace('#joy-lang', '.joy-lang')
+          s = s.replace('sw.id="joy-lang"', 'sw.className="joy-lang"')
+          s = s.replace('closest("#joy-lang")', 'closest(".joy-lang")')
+          s = s.replace('querySelectorAll("#joy-lang button")', 'querySelectorAll(".joy-lang button")')
+          s = s.replace('an.id==="joy-lang"', 'an.className==="joy-lang"')
+          old = ' var header=document.querySelector("header");\n if(header){header.appendChild(sw);}\n else{sw.style.position="fixed";sw.style.top="12px";sw.style.right="12px";document.body.appendChild(sw);}'
+          new = (' var header=document.querySelector("header");\n'
+                 ' var boek=header?header.querySelector("a[href$=\\'#boeken\\']"):null;\n'
+                 ' if(boek&&boek.parentElement){boek.parentElement.insertBefore(sw,boek);'
+                 'var sw2=sw.cloneNode(true);sw2.id="joy-lang-m";sw2.style.cssText="position:fixed;top:16px;right:64px;display:none";document.body.appendChild(sw2);'
+                 'sw2.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){apply(b.dataset.lang);});});'
+                 'var vis=function(){sw2.style.display=window.innerWidth<=820?"inline-flex":"none";};vis();window.addEventListener("resize",vis);}\n'
+                 ' else if(header){header.appendChild(sw);}\n'
+                 ' else{sw.style.position="fixed";sw.style.top="12px";sw.style.right="12px";document.body.appendChild(sw);}')
+          if old in s:
+              s = s.replace(old, new)
+              print('plaatsing gepatcht')
+          extra = (',["INBEGREPEN","INCLUS","INCLUDED"],["Minder huurtafels","Moins de tables en location","Fewer hire tables"],["Meer huurtafels","Plus de tables en location","More hire tables"],'
+                   '["Goed om te weten:","Bon à savoir :","Good to know:"],["je reservering staat pas definitief vast zodra het voorschot van","votre réservation n\\'est définitive qu\\'une fois l\\'acompte de","your booking is only confirmed once the"],["is voldaan. Na je aanvraag nemen wij contact met je op om je datum te bevestigen en het voorschot af te spreken.","payé. Après votre demande, nous vous contacterons pour confirmer votre date et convenir de l\\'acompte.","deposit has been paid. After your enquiry, we will contact you to confirm your date and arrange the deposit."],'
+                   '["per ronde tafel (⌀ 1,8 m) · 10 personen","par table ronde (⌀ 1,8 m) · 10 personnes","per round table (⌀ 1.8 m) · 10 people"],["Extra mogelijk:","En option :","Optional extra:"],["theeglazen","verres à thé","tea glasses"],["koffiemokken","mugs à café","coffee mugs"],'
+                   '["Ronde tafel huren (⌀ 1,8 m):","Location d\\'une table ronde (⌀ 1,8 m) :","Round table hire (⌀ 1.8 m):"],["Stoel huren:","Location d\\'une chaise :","Chair hire:"],["/ stuk","/ pièce","each"],["op Instagram.","sur Instagram.","on Instagram."],'
+                   '["Hoofdmenu tafeldecoratie verhuur Antwerpen","Menu principal location de décoration de table à Anvers","Main menu table decoration hire in Antwerp"],["Tafeldecoratie concepten Blush, Burgundy en Ivory","Concepts de décoration de table Blush, Burgundy et Ivory","Table decoration concepts Blush, Burgundy and Ivory"],["Wat is inbegrepen bij tafeldecoratie verhuur","Ce qui est inclus dans la location de décoration de table","What is included with table decoration hire"],["Prijs tafeldecoratie huren: 35 euro per tafel","Prix de location de décoration de table : 35 euros par table","Table decoration hire price: 35 euros per table"],["Galerij tafeldecoratie voor huwelijken en feesten in België","Galerie de décoration de table pour mariages et fêtes en Belgique","Table decoration gallery for weddings and celebrations in Belgium"],["Veelgestelde vragen over tafeldecoratie huren in België","Questions fréquentes sur la location de décoration de table en Belgique","Frequently asked questions about hiring table decoration in Belgium"],["E-mailcontact","Contact par e-mail","Email contact"],["Privacyverklaring van Joy Decor","Politique de confidentialité de Joy Decor","Joy Decor privacy policy"],')
+          if 'Minder huurtafels' not in s:
+              s = s.replace('];\nvar map=', extra + '\n];\nvar map=', 1)
+              print('extra vertalingen toegevoegd')
+          p.write_text(s, encoding='utf-8')
+          # 2) scriptverwijzing versie 6 in index en privacy
+          tag = '<script src="/vertaling.js?v=6" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
@@ -32,6 +62,6 @@ jobs:
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
-          git add index.html privacyverklaring.html
+          git add index.html privacyverklaring.html vertaling.js
           git diff --cached --quiet || git commit -m "Vertaling NL/FR/EN live: alleen taalknop en vertaling"
           git push
