@@ -107,7 +107,7 @@ function zet(){
  if(lang==='fr')labels=['Décoration · '+w[0]+(w[0]===1?' table':' tables'),'Location · '+w[1]+(w[1]===1?' table':' tables')+', '+w[2]+(w[2]===1?' chaise':' chaises'),km>25?'Transport · '+km+' km × 2 × 0,40 €':'Transport · '+km+' km (gratuit jusqu’à 25 km)'];
  else if(lang==='en')labels=['Decoration · '+(w[0]===1?'1 decorated table':w[0]+' tables'),'Hire · '+(w[1]===1?'1 table for hire':w[1]+' tables')+', '+(w[2]===1?'1 chair for hire':w[2]+' chairs'),km>25?'Delivery · '+km+' km × 2 × €0.40':'Delivery · '+km+' km (free up to 25 km)'];
  else labels=['Decoratie · '+w[0]+(w[0]===1?' tafel':' tafels'),'Huur · '+w[1]+(w[1]===1?' tafel':' tafels')+', '+w[2]+(w[2]===1?' stoel':' stoelen'),km>25?'Vervoer · '+km+' km × 2 × €0,40':'Vervoer · '+km+' km (gratis tot en met 25 km)'];
- var regels=[].slice.call(document.querySelectorAll('span')).filter(function(el){return /^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) ·/.test(el.textContent.trim());});
+ var regels=[].slice.call(document.querySelectorAll('span,div')).filter(function(el){return el.textContent.indexOf('€')<0&&el.textContent.trim().length<70&&/^(Decoratie|Décoration|Decoration|Huur|Location|Hire|Vervoer|Transport|Delivery) ·/.test(el.textContent.trim());});
  regels.forEach(function(el){var t=el.textContent.trim();var i=/^(Decoratie|Décoration|Decoration)/.test(t)?0:/^(Huur|Location|Hire)/.test(t)?1:2;if(el.textContent!==labels[i])el.textContent=labels[i];});
 }
 setInterval(zet,200);zet();
