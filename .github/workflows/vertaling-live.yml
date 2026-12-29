@@ -1,32 +1,31 @@
-name: Formulier FR EN herstellen
+name: Formulierdiagnose
 on:
   workflow_dispatch:
   push:
     paths:
       - .github/workflows/vertaling-live.yml
 permissions:
-  contents: write
+  contents: read
 jobs:
-  patch:
+  diagnose:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Originele verzending terug
+      - name: Vergelijk formulieren
         run: |
           python3 - <<'PY'
           import pathlib, re
-          root=pathlib.Path('.')
-          t=(root/'taal.js').read_text(encoding='utf-8')
-          t=re.sub(r";\(function joyFormDirect\(\).*?\}\)\(\);",'',t,flags=re.S)
-          (root/'taal.js').write_text(t,encoding='utf-8')
-          print('directe verzending verwijderd', 'joyFormDirect' not in t)
-          for naam in ['index.html','privacyverklaring.html','fr/index.html','fr/privacyverklaring.html','en/index.html','en/privacyverklaring.html']:
-              p=root/naam; p.write_text(p.read_text(encoding='utf-8').replace('/taal.js?v=4','/taal.js?v=5'),encoding='utf-8')
+          for naam in ['index.html','fr/index.html','en/index.html']:
+              html=pathlib.Path(naam).read_text(encoding='utf-8')
+              print('===',naam)
+              m=re.search(r'<form[^>]*>',html); print('FORM',m.group(0) if m else 'geen')
+              for tag in re.findall(r'<(?:input|select|textarea|button)[^>]*>',html):
+                  if any(x in tag for x in ['id=','name=','type="submit"','type="hidden"']):
+                      print(re.sub(r'value="[A-Za-z0-9-]{20,}"','value="[verborgen]"',tag)[:260])
+              for woord in ['addEventListener("submit"',"addEventListener('submit'",'onsubmit','web3forms','fetch(']:
+                  i=html.find(woord)
+                  if i>=0:
+                      stuk=html[max(0,i-200):i+1200]
+                      stuk=re.sub(r'[A-Za-z0-9-]{30,}','[verborgen]',stuk)
+                      print('SCRIPT BIJ',woord,stuk.replace(chr(10),' ')[:1400])
           PY
-      - name: Committen
-        run: |
-          git config user.name "joydecor"
-          git config user.email "info@joydecor.be"
-          git add index.html privacyverklaring.html fr en taal.js
-          git diff --cached --quiet || git commit -m "Originele formulierverzending terug"
-          git push
