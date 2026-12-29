@@ -11,16 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tekstlinks zichtbaar op licht en donker
+      - name: Taal in aanvraag en succesmelding
         run: |
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path('vertaling.js')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('color:#fff8ec!important;min-width:34px', 'color:#7a6752!important;min-width:34px', 1)
-          s = s.replace('#joy-lang-m button{height:44px!important;min-width:36px!important}', '#joy-lang-m button{height:44px!important;min-width:36px!important;color:#fff8ec!important}', 1)
+          code = r'''
+          ;(function joyFormTaal(){document.addEventListener('submit',function(e){try{var lang=(document.documentElement.lang||'nl').slice(0,2).toUpperCase();var ta=e.target.querySelector('textarea');if(ta&&ta.value.indexOf('Taal / Langue / Language:')<0){ta.value=ta.value+'\n\nTaal / Langue / Language: '+lang;}}catch(err){}},true);function fix(){[].slice.call(document.querySelectorAll('*')).forEach(function(el){if(el.children.length===0){var t=el.textContent;if(t.indexOf('Merci voor je aanvraag')===0)el.textContent='Merci pour votre demande \uD83E\uDD0E';if(t.indexOf('Thank you voor je aanvraag')===0)el.textContent='Thank you for your enquiry \uD83E\uDD0E';if((document.documentElement.lang||'').slice(0,2)==='fr'&&t.indexOf('acompte de \u20ac50')>=0)el.textContent=t.replace('acompte de \u20ac50','acompte de 50 \u20ac');}});}setInterval(fix,600);})();
+          '''
+          if 'joyFormTaal' not in s:
+              s = s + code
           p.write_text(s, encoding='utf-8')
-          tag = '<script src="/vertaling.js?v=47" defer></script>'
+          tag = '<script src="/vertaling.js?v=48" defer></script>'
           for name in ['index.html', 'privacyverklaring.html']:
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
