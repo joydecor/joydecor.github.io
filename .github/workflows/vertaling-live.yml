@@ -1,4 +1,4 @@
-name: Restlabels en taaldoorsturing
+name: FR script herstellen
 on:
   workflow_dispatch:
   push:
@@ -11,25 +11,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restlabels vertalen
+      - name: Origineel script terug op FR en EN
         run: |
           python3 - <<'PY'
-          import pathlib, re
+          import pathlib, re, json
           root=pathlib.Path('.')
-          fr=[('INBEGREPEN PER TAFEL','INCLUS PAR TABLE'),('Inbegrepen per tafel','Inclus par table'),('ONZE CONCEPTEN','NOS CONCEPTS'),('Onze concepten','Nos concepts'),('ZACHT & ROMANTISCH','DOUX & ROMANTIQUE'),('Zacht & romantisch','Doux & romantique'),('WARM & SFEERVOL','CHAUD & CONVIVIAL'),('Warm & sfeervol','Chaud & convivial'),('PUUR & TIJDLOOS','PUR & INTEMPOREL'),('Puur & tijdloos','Pur & intemporel'),('KIES BLUSH','CHOISIR BLUSH'),('Kies Blush','Choisir Blush'),('KIES BURGUNDY','CHOISIR BURGUNDY'),('Kies Burgundy','Choisir Burgundy'),('KIES IVORY','CHOISIR IVORY'),('Kies Ivory','Choisir Ivory'),('INBEGREPEN','INCLUS'),('Inbegrepen','Inclus'),('CONCEPTEN','CONCEPTS'),('Concepten','Concepts'),('VERHUUR','LOCATION'),('Verhuur','Location'),('ANTWERPEN','ANVERS'),('Antwerpen','Anvers'),('PER RONDE TAFEL','PAR TABLE RONDE'),('Per ronde tafel','Par table ronde'),('RONDE TAFELS MET DECORATIE','TABLES RONDES AVEC DÉCORATION'),('Ronde tafels met decoratie','Tables rondes avec décoration'),('EXTRA RONDE TAFELS HUREN','LOUER DES TABLES RONDES SUPPLÉMENTAIRES'),('Extra ronde tafels huren','Louer des tables rondes supplémentaires'),('STOELEN HUREN','LOUER DES CHAISES'),('Stoelen huren','Louer des chaises'),('AFSTAND VANAF ANVERS (ENKEL)','DISTANCE DEPUIS ANVERS (ALLER SIMPLE)'),('Afstand vanaf Anvers (enkel)','Distance depuis Anvers (aller simple)'),('AFSTAND VANAF ANTWERPEN (ENKEL)','DISTANCE DEPUIS ANVERS (ALLER SIMPLE)'),('Afstand vanaf Antwerpen (enkel)','Distance depuis Anvers (aller simple)'),('/ TAFEL','/ TABLE'),('/ tafel','/ table'),('/ STUK','/ PIÈCE'),('/ stuk','/ pièce'),('GEBRUIK IN MIJN AANVRAAG','UTILISER DANS MA DEMANDE'),('Gebruik in mijn aanvraag','Utiliser dans ma demande'),('ZO WERKT HET','COMMENT ÇA MARCHE'),('Zo werkt het','Comment ça marche'),('Kies & personaliseer','Choisissez et personnalisez'),('VEELGESTELDE VRAGEN','QUESTIONS FRÉQUENTES'),('Veelgestelde vragen','Questions fréquentes'),('BOEKEN','RÉSERVER'),('Boeken','Réserver'),('ALGEMENE VRAGEN','QUESTIONS GÉNÉRALES'),('Algemene vragen','Questions générales'),('HULP/SUPPORT','ASSISTANCE'),('Hulp/support','Assistance'),('Huur tafels & stoelen','Location · 0 table, 0 chaise'),('acompte de€50','acompte de 50 €'),('€35par','35 € par'),('€15 / pièce','15 € / pièce'),('€1,50 / pièce','1,50 € / pièce')]
-          en=[('INBEGREPEN PER TAFEL','INCLUDED PER TABLE'),('Inbegrepen per tafel','Included per table'),('ONZE CONCEPTEN','OUR CONCEPTS'),('Onze concepten','Our concepts'),('ZACHT & ROMANTISCH','SOFT & ROMANTIC'),('Zacht & romantisch','Soft & romantic'),('WARM & SFEERVOL','WARM & ATMOSPHERIC'),('Warm & sfeervol','Warm & atmospheric'),('PUUR & TIJDLOOS','PURE & TIMELESS'),('Puur & tijdloos','Pure & timeless'),('KIES BLUSH','CHOOSE BLUSH'),('Kies Blush','Choose Blush'),('KIES BURGUNDY','CHOOSE BURGUNDY'),('Kies Burgundy','Choose Burgundy'),('KIES IVORY','CHOOSE IVORY'),('Kies Ivory','Choose Ivory'),('INBEGREPEN','INCLUDED'),('Inbegrepen','Included'),('CONCEPTEN','CONCEPTS'),('Concepten','Concepts'),('VERHUUR','HIRE'),('Verhuur','Hire'),('ANTWERPEN','ANTWERP'),('Antwerpen','Antwerp'),('PER RONDE TAFEL','PER ROUND TABLE'),('Per ronde tafel','Per round table'),('RONDE TAFELS MET DECORATIE','ROUND TABLES WITH DECORATION'),('Ronde tafels met decoratie','Round tables with decoration'),('EXTRA RONDE TAFELS HUREN','HIRE EXTRA ROUND TABLES'),('Extra ronde tafels huren','Hire extra round tables'),('STOELEN HUREN','HIRE CHAIRS'),('Stoelen huren','Hire chairs'),('AFSTAND VANAF ANTWERPEN (ENKEL)','DISTANCE FROM ANTWERP (ONE WAY)'),('Afstand vanaf Antwerpen (enkel)','Distance from Antwerp (one way)'),('/ TAFEL','/ TABLE'),('/ tafel','/ table'),('/ STUK','EACH'),('/ stuk','each'),('GEBRUIK IN MIJN AANVRAAG','USE IN MY ENQUIRY'),('Gebruik in mijn aanvraag','Use in my enquiry'),('ZO WERKT HET','HOW IT WORKS'),('Zo werkt het','How it works'),('Kies & personaliseer','Choose & personalise'),('VEELGESTELDE VRAGEN','FREQUENTLY ASKED QUESTIONS'),('Veelgestelde vragen','Frequently asked questions'),('BOEKEN','BOOKING'),('Boeken','Booking'),('ALGEMENE VRAGEN','GENERAL QUESTIONS'),('Algemene vragen','General questions'),('HULP/SUPPORT','SUPPORT'),('Hulp/support','Support'),('Huur tafels & stoelen','Hire · 0 tables, 0 chairs')]
-          redirect='<script>(function(){try{var p=location.pathname;var cur=p.indexOf("/fr")===0?"fr":p.indexOf("/en")===0?"en":"nl";if(cur!=="nl"){localStorage.setItem("joydecor-taal-keuze",cur);return;}var keuze=localStorage.getItem("joydecor-taal-keuze");if(!keuze){var b=(navigator.language||"nl").slice(0,2);keuze=b==="fr"?"fr":b==="en"?"en":"nl";}if(keuze!=="nl"){var priv=p.indexOf("privacyverklaring")>=0;location.replace("/"+keuze+"/"+(priv?"privacyverklaring.html":"")+location.hash);}}catch(e){}})();</script>'
-          for naam,pairs in [('fr/index.html',fr),('fr/privacyverklaring.html',fr),('en/index.html',en),('en/privacyverklaring.html',en),('index.html',[]),('privacyverklaring.html',[])]:
-              p=root/naam; html=p.read_text(encoding='utf-8')
-              for a,b in pairs: html=html.replace(a,b)
-              html=re.sub(r'<script>\(function\(\)\{try\{var p=location\.pathname;var cur=p\.indexOf\("/fr"\).*?</script>',redirect,html,count=1,flags=re.S)
+          nl=(root/'index.html').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>',nl,flags=re.S)
+          scripts=[s for s in scripts if 'joydecor-taal-keuze' not in s]
+          js=(root/'vertaling.js').read_text(encoding='utf-8')
+          D=[json.loads(m) for m in re.findall(r'\["(?:\\.|[^"\\])*","(?:\\.|[^"\\])*","(?:\\.|[^"\\])*"\]',js)]
+          def veilig_script(script,idx):
+              pairs=sorted([x for x in D if len(x)>=3 and x[0] and x[idx] and len(x[0])>=18],key=lambda x:-len(x[0]))
+              for x in pairs:
+                  doel=x[idx].replace(chr(39),chr(92)+chr(39))
+                  script=script.replace(x[0],doel)
+              return script
+          extra={
+           'fr':[('Zacht &amp; romantisch','Doux &amp; romantique'),('Warm &amp; sfeervol','Chaud &amp; convivial'),('Puur &amp; tijdloos','Pur &amp; intemporel'),('Kies &amp; personaliseer','Choisissez et personnalisez'),('DÉCORATION DE TABLE VERHUUR','LOCATION DE DÉCORATION DE TABLE'),('€35par','35 € par'),('acompte de€50','acompte de 50 €'),('acompte de €50','acompte de 50 €')],
+           'en':[('Zacht &amp; romantisch','Soft &amp; romantic'),('Warm &amp; sfeervol','Warm &amp; atmospheric'),('Puur &amp; tijdloos','Pure &amp; timeless'),('Kies &amp; personaliseer','Choose &amp; personalise'),('TABLE DECORATION VERHUUR','TABLE DECORATION HIRE')]}
+          for code,idx in [('fr',1),('en',2)]:
+              p=root/code/'index.html'; html=p.read_text(encoding='utf-8')
+              huidige=re.findall(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>',html,flags=re.S)
+              print(code,'huidige scripts',len(huidige))
+              # eerste script is taaldoorsturing, behouden; daarna originele scripts in volgorde
+              te_vervangen=[s for s in huidige if 'joydecor-taal-keuze' not in s]
+              for oud,nieuw in zip(te_vervangen,scripts):
+                  html=html.replace(oud,veilig_script(nieuw,idx),1)
+              for a,b in extra[code]: html=html.replace(a,b)
               p.write_text(html,encoding='utf-8')
-              print(naam,'klaar')
+              print(code,'hersteld')
           PY
       - name: Committen
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
-          git add index.html privacyverklaring.html fr en
-          git diff --cached --quiet || git commit -m "Restlabels en taaldoorsturing"
+          git add fr/index.html en/index.html
+          git diff --cached --quiet || git commit -m "FR calculator script herstellen"
           git push
