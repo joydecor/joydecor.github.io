@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Formuliermelding zonder observer vertalen
+      - name: Exacte validatietekst FR EN toevoegen
         run: |
           python3 - <<'PY'
           import pathlib
@@ -19,25 +19,28 @@ jobs:
           p=root/'taal.js'
           s=p.read_text(encoding='utf-8')
           assert 'MutationObserver' not in s
-          assert 'joyMeldingKlik' not in s
-          blok='''
-          (function joyMeldingKlik(){var lang=location.pathname.indexOf('/fr')===0?'fr':(location.pathname.indexOf('/en')===0?'en':'nl');if(lang==='nl')return;var map=lang==='fr'?{"Vul je naam, e-mailadres en feestdatum in.":"Veuillez indiquer votre nom, votre e-mail et la date de la fête.","Bedankt! We hebben je aanvraag ontvangen.":"Merci ! Nous avons bien reçu votre demande.","We nemen zo snel mogelijk contact met je op.":"Nous vous contacterons dès que possible.","Er ging iets mis. Probeer het opnieuw of mail ons direct.":"Une erreur s'est produite. Réessayez ou écrivez-nous directement."}:{"Vul je naam, e-mailadres en feestdatum in.":"Please enter your name, email address and party date.","Bedankt! We hebben je aanvraag ontvangen.":"Thank you! We have received your request.","We nemen zo snel mogelijk contact met je op.":"We will contact you as soon as possible.","Er ging iets mis. Probeer het opnieuw of mail ons direct.":"Something went wrong. Please try again or email us directly."};function fix(node){if(node.nodeType===3){var v=node.nodeValue;Object.keys(map).forEach(function(k){if(v.indexOf(k)>=0)v=v.split(k).join(map[k]);});if(v!==node.nodeValue)node.nodeValue=v;}else if(node.childNodes){[].slice.call(node.childNodes).forEach(fix);}}document.addEventListener('click',function(){[50,600,2000,5000].forEach(function(ms){setTimeout(function(){fix(document.body);},ms);});},true);})();
-          '''
-          s=s.rstrip()+'\n'+blok
+          oudfr='"Vul je naam, e-mailadres en feestdatum in.":"Veuillez indiquer votre nom, votre e-mail et la date de la fête."'
+          nieuwfr='"Vul nog even je naam, telefoonnummer, e-mailadres, datum, locatie en aantal tafels in.":"Veuillez indiquer votre nom, votre numéro de téléphone, votre e-mail, la date, le lieu et le nombre de tables.",'+oudfr
+          assert s.count(oudfr)==1
+          s=s.replace(oudfr,nieuwfr)
+          ouden='"Vul je naam, e-mailadres en feestdatum in.":"Please enter your name, email address and party date."'
+          nieuwen='"Vul nog even je naam, telefoonnummer, e-mailadres, datum, locatie en aantal tafels in.":"Please enter your name, phone number, email address, date, location and number of tables.",'+ouden
+          assert s.count(ouden)==1
+          s=s.replace(ouden,nieuwen)
           assert 'MutationObserver' not in s
           p.write_text(s,encoding='utf-8')
-          print('taal.js: melding vertaalt eenmalig na klik, geen observer')
+          print('taal.js: exacte validatietekst FR EN toegevoegd')
           for naam in ['fr/index.html','fr/privacyverklaring.html','en/index.html','en/privacyverklaring.html']:
               q=root/naam; html=q.read_text(encoding='utf-8')
-              assert '/taal.js?v=8' in html, naam
-              html=html.replace('/taal.js?v=8','/taal.js?v=9')
+              assert '/taal.js?v=9' in html, naam
+              html=html.replace('/taal.js?v=9','/taal.js?v=10')
               q.write_text(html,encoding='utf-8')
-              print(naam,'taal.js v=9')
+              print(naam,'taal.js v=10')
           PY
       - name: Committen
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
           git add taal.js fr en
-          git diff --cached --quiet || git commit -m "Fix: formuliermelding FR EN zonder observer vertalen"
+          git diff --cached --quiet || git commit -m "Fix: exacte validatietekst FR EN zonder observer"
           git push
