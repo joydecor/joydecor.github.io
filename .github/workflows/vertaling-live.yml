@@ -1,4 +1,4 @@
-name: Eyebrow FR EN
+name: Fix calculator FR EN observer verwijderen
 on:
   workflow_dispatch:
   push:
@@ -11,26 +11,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Eyebrow en alt vertalen
+      - name: MutationObservers uit taal.js verwijderen
         run: |
           python3 - <<'PY'
-          import pathlib, re
+          import pathlib
           root=pathlib.Path('.')
-          alt={
-          'fr':[('Detail van een Blush-tafel met roze accenten en goud bestek','Détail d’une table Blush avec accents roses et couverts dorés'),('Burgundy-tafel bij het raam met kaarslicht','Table Burgundy près de la fenêtre à la lumière des bougies'),('Feestzaal vol gedekte Blush-tafels','Salle de fête remplie de tables Blush dressées'),('Ivory-tafel met crèmekleurige servetten','Table Ivory avec serviettes crème'),('Close-up van een gedekte plaats met gouden servetring','Gros plan d’une place dressée avec rond de serviette doré'),('Buitentafel in het groen met witte bloemen','Table extérieure dans la verdure avec fleurs blanches'),('Ivory-tafels onder een tent in de tuin','Tables Ivory sous une tente dans le jardin'),('Sfeervolle zaal met ronde tafels en bloemen','Salle chaleureuse avec tables rondes et fleurs'),('tafeldecoratie verhuur in Antwerpen, België','location de décoration de table à Anvers, Belgique'),('tafeldecoratie verhuur in Antwerpen','location de décoration de table à Anvers')],
-          'en':[('Detail van een Blush-tafel met roze accenten en goud bestek','Detail of a Blush table with pink accents and gold cutlery'),('Burgundy-tafel bij het raam met kaarslicht','Burgundy table by the window in candlelight'),('Feestzaal vol gedekte Blush-tafels','Party hall full of set Blush tables'),('Ivory-tafel met crèmekleurige servetten','Ivory table with cream-coloured napkins'),('Close-up van een gedekte plaats met gouden servetring','Close-up of a place setting with a gold napkin ring'),('Buitentafel in het groen met witte bloemen','Outdoor table in greenery with white flowers'),('Ivory-tafels onder een tent in de tuin','Ivory tables under a tent in the garden'),('Sfeervolle zaal met ronde tafels en bloemen','Atmospheric hall with round tables and flowers'),('tafeldecoratie verhuur in Antwerpen, België','table decoration hire in Antwerp, Belgium'),('tafeldecoratie verhuur in Antwerpen','table decoration hire in Antwerp')]}
-          for code,woord in [('fr','LOCATION'),('en','HIRE')]:
-              for naam in [code+'/index.html',code+'/privacyverklaring.html']:
-                  p=root/naam; html=p.read_text(encoding='utf-8')
-                  html=html.replace('VERHUUR',woord)
-                  for a,b in alt[code]: html=html.replace(a,b)
-                  p.write_text(html,encoding='utf-8')
-                  print(naam,'eyebrow klaar')
+          p=root/'taal.js'
+          s=p.read_text(encoding='utf-8')
+          obs1="new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fix(m.target);m.addedNodes.forEach(fix);});}).observe(document.body,{childList:true,subtree:true,characterData:true});"
+          obs2="new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label']});"
+          print('observer melding/rest gevonden:',s.count(obs1))
+          print('observer galerij gevonden:',s.count(obs2))
+          assert s.count(obs1)==2, 'verwacht 2 tekst-observers'
+          assert s.count(obs2)==1, 'verwacht 1 galerij-observer'
+          s=s.replace(obs1,'')
+          s=s.replace(obs2,'')
+          oud="el.setAttribute('aria-label',v);"
+          nieuw="if(v!==el.getAttribute('aria-label'))el.setAttribute('aria-label',v);"
+          assert oud in s
+          s=s.replace(oud,nieuw)
+          assert 'MutationObserver' not in s, 'er staat nog een MutationObserver in taal.js'
+          p.write_text(s,encoding='utf-8')
+          print('taal.js: alle MutationObservers verwijderd, eenmalige fixes blijven')
+          for naam in ['fr/index.html','fr/privacyverklaring.html','en/index.html','en/privacyverklaring.html']:
+              q=root/naam; html=q.read_text(encoding='utf-8')
+              assert '/taal.js?v=7' in html, naam
+              html=html.replace('/taal.js?v=7','/taal.js?v=8')
+              q.write_text(html,encoding='utf-8')
+              print(naam,'taal.js v=8')
           PY
       - name: Committen
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
-          git add fr en
-          git diff --cached --quiet || git commit -m "Eyebrow FR EN vertalen"
+          git add taal.js fr en
+          git diff --cached --quiet || git commit -m "Fix: vertaal-observers FR EN verwijderen, calculator bevroor"
           git push
