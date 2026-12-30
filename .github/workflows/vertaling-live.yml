@@ -11,39 +11,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: MutationObservers uit taal.js verwijderen
+      - name: Formuliermelding zonder observer vertalen
         run: |
           python3 - <<'PY'
           import pathlib
           root=pathlib.Path('.')
           p=root/'taal.js'
           s=p.read_text(encoding='utf-8')
-          obs1="new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fix(m.target);m.addedNodes.forEach(fix);});}).observe(document.body,{childList:true,subtree:true,characterData:true});"
-          obs2="new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label']});"
-          print('observer melding/rest gevonden:',s.count(obs1))
-          print('observer galerij gevonden:',s.count(obs2))
-          assert s.count(obs1)==2, 'verwacht 2 tekst-observers'
-          assert s.count(obs2)==1, 'verwacht 1 galerij-observer'
-          s=s.replace(obs1,'')
-          s=s.replace(obs2,'')
-          oud="el.setAttribute('aria-label',v);"
-          nieuw="if(v!==el.getAttribute('aria-label'))el.setAttribute('aria-label',v);"
-          assert oud in s
+          assert 'MutationObserver' not in s
+          oud="forEach(fix);}}})();\n\n(function joyRestFix"
+          nieuw="forEach(fix);}}document.addEventListener('click',function(){[50,600,2000,5000].forEach(function(ms){setTimeout(function(){fix(document.body);},ms);});},true);})();\n\n(function joyRestFix"
+          assert s.count(oud)==1, s.count(oud)
           s=s.replace(oud,nieuw)
-          assert 'MutationObserver' not in s, 'er staat nog een MutationObserver in taal.js'
+          assert 'MutationObserver' not in s
           p.write_text(s,encoding='utf-8')
-          print('taal.js: alle MutationObservers verwijderd, eenmalige fixes blijven')
+          print('taal.js: melding vertaalt eenmalig na klik, geen observer')
           for naam in ['fr/index.html','fr/privacyverklaring.html','en/index.html','en/privacyverklaring.html']:
               q=root/naam; html=q.read_text(encoding='utf-8')
-              assert '/taal.js?v=7' in html, naam
-              html=html.replace('/taal.js?v=7','/taal.js?v=8')
+              assert '/taal.js?v=8' in html, naam
+              html=html.replace('/taal.js?v=8','/taal.js?v=9')
               q.write_text(html,encoding='utf-8')
-              print(naam,'taal.js v=8')
+              print(naam,'taal.js v=9')
           PY
       - name: Committen
         run: |
           git config user.name "joydecor"
           git config user.email "info@joydecor.be"
           git add taal.js fr en
-          git diff --cached --quiet || git commit -m "Fix: vertaal-observers FR EN verwijderen, calculator bevroor"
+          git diff --cached --quiet || git commit -m "Fix: formuliermelding FR EN zonder observer vertalen"
           git push
