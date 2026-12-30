@@ -19,10 +19,11 @@ jobs:
           p=root/'taal.js'
           s=p.read_text(encoding='utf-8')
           assert 'MutationObserver' not in s
-          oud="forEach(fix);}}})();\n\n(function joyRestFix"
-          nieuw="forEach(fix);}}document.addEventListener('click',function(){[50,600,2000,5000].forEach(function(ms){setTimeout(function(){fix(document.body);},ms);});},true);})();\n\n(function joyRestFix"
-          assert s.count(oud)==1, s.count(oud)
-          s=s.replace(oud,nieuw)
+          assert 'joyMeldingKlik' not in s
+          blok='''
+          (function joyMeldingKlik(){var lang=location.pathname.indexOf('/fr')===0?'fr':(location.pathname.indexOf('/en')===0?'en':'nl');if(lang==='nl')return;var map=lang==='fr'?{"Vul je naam, e-mailadres en feestdatum in.":"Veuillez indiquer votre nom, votre e-mail et la date de la fête.","Bedankt! We hebben je aanvraag ontvangen.":"Merci ! Nous avons bien reçu votre demande.","We nemen zo snel mogelijk contact met je op.":"Nous vous contacterons dès que possible.","Er ging iets mis. Probeer het opnieuw of mail ons direct.":"Une erreur s'est produite. Réessayez ou écrivez-nous directement."}:{"Vul je naam, e-mailadres en feestdatum in.":"Please enter your name, email address and party date.","Bedankt! We hebben je aanvraag ontvangen.":"Thank you! We have received your request.","We nemen zo snel mogelijk contact met je op.":"We will contact you as soon as possible.","Er ging iets mis. Probeer het opnieuw of mail ons direct.":"Something went wrong. Please try again or email us directly."};function fix(node){if(node.nodeType===3){var v=node.nodeValue;Object.keys(map).forEach(function(k){if(v.indexOf(k)>=0)v=v.split(k).join(map[k]);});if(v!==node.nodeValue)node.nodeValue=v;}else if(node.childNodes){[].slice.call(node.childNodes).forEach(fix);}}document.addEventListener('click',function(){[50,600,2000,5000].forEach(function(ms){setTimeout(function(){fix(document.body);},ms);});},true);})();
+          '''
+          s=s.rstrip()+'\n'+blok
           assert 'MutationObserver' not in s
           p.write_text(s,encoding='utf-8')
           print('taal.js: melding vertaalt eenmalig na klik, geen observer')
